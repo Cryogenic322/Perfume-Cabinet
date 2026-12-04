@@ -500,6 +500,7 @@ const FACETS = {
       { key: "warm", label: "溫暖包覆", kw: ["琥珀","香草","肉桂","焦糖","可可","咖啡","蜜","零陵香豆"] },
       { key: "sensual", label: "性感神秘", kw: ["皮革","麝貓","龍涎香","晚香玉","廣藿香","沒藥","菸草","煙燻","威士忌","曼陀羅"] },
       { key: "clean", label: "優雅乾淨", kw: ["麝香","鳶尾","肥皂","白花","醛","棉","白茶"] },
+      { key: "fire", label: "補火", kw: [] },
     ],
   },
   occasion: {
@@ -797,6 +798,22 @@ function concOf(p) {
   if (p.conc) return p.conc;
   const key = String(p.nameZh || "").replace(/（[^）]*）/g, "").trim();
   return CONC_PROFILE[key] || "";
+}
+
+// ── 補火（五行）：火對應「焦」味，也就是燃燒、烘烤、煙燻，以及溫熱的辛香與樹脂 ─────
+// 3 最典型、2 適合。沒列的新款依中後調的火系香調自動判斷。
+const FIRE_PROFILE = {
+  "壁爐火光":3, "妄聽症":3, "狂戀苦艾":3, "淘氣大野狼":3, "公牛":3, "凍頂烏龍":3,
+  "失語症":2, "Mystery for Him":2, "犀牛":2, "羚羊":2, "租賃心臟":2, "北國雪松精粹":2, "黑胡桃木":2, "重構本我":2,
+};
+const FIRE_NOTES = ["焦油","煙燻","焚香","沒藥","菸草","煙草","栗子","焦糖","樺木","刺柏","皮革","威士忌","干邑","白蘭地","肉桂","丁香","番紅花","孜然","胡椒","安息香","琥珀","秘魯香膏","咖啡","烘焙","焙"];
+function fireLevel(p) {
+  const key = String(p.nameZh || "").replace(/（[^）]*）/g, "").trim();
+  if (key in FIRE_PROFILE) return FIRE_PROFILE[key];
+  if (tagProfile(p)) return 0;   // 已逐款標註過、不在名單上的，視為不補火
+  const late = ((p.notes && p.notes.middle) || []).concat((p.notes && p.notes.base) || []);
+  const n = late.filter((x) => FIRE_NOTES.some((k) => String(x).indexOf(k) >= 0)).length;
+  return n >= 3 ? 3 : n >= 2 ? 2 : 0;
 }
 
 // ── 睡前／侍寢香適合度 ──────────────────────────────────
@@ -1365,6 +1382,11 @@ function runFilter() {
       keys.forEach((key) => {
         const opt = FACETS[facet].options.find((o) => o.key === key);
         if (!opt) return;
+        if (facet === "mood" && key === "fire") {
+          const fv = fireLevel(p);
+          if (fv >= 2) { groupHit += 1; tagFit += fv; reasons.push(opt.label); } else miss = true;
+          return;
+        }
         if (facet === "occasion" && key === "sleep") {
           const sv = sleepScore(p);
           if (sv != null && sv >= SLEEP_MIN) { groupHit += 1; tagFit += sv * 3; reasons.push(opt.label); } else miss = true;
