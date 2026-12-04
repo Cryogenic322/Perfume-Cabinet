@@ -501,6 +501,7 @@ const FACETS = {
       { key: "sensual", label: "性感神秘", kw: ["皮革","麝貓","龍涎香","晚香玉","廣藿香","沒藥","菸草","煙燻","威士忌","曼陀羅"] },
       { key: "clean", label: "優雅乾淨", kw: ["麝香","鳶尾","肥皂","白花","醛","棉","白茶"] },
       { key: "fire", label: "補火", kw: [] },
+      { key: "bazi", label: "合我八字", kw: [] },
     ],
   },
   occasion: {
@@ -814,6 +815,32 @@ function fireLevel(p) {
   const late = ((p.notes && p.notes.middle) || []).concat((p.notes && p.notes.base) || []);
   const n = late.filter((x) => FIRE_NOTES.some((k) => String(x).indexOf(k) >= 0)).length;
   return n >= 3 ? 3 : n >= 2 ? 2 : 0;
+}
+
+// ── 合我八字：壬水日主偏強，用神火、喜神木與土、忌神金與水 ──────────────
+// 每支香水依中後調（權重 1）與前調（權重 0.5）的五行香調算分：火 +3、木 +1、土 +1、金 −1、水 −1。
+// 另外用 FIRE_PROFILE 的補火等級加分。總分 6 以上、且至少有一個火系香調才列入，分數高的排前面。
+const BAZI_ELEMENT_NOTES = {
+  fire:  ["焦油","煙燻","焚香","乳香","沒藥","菸草","煙草","栗子","榛果","焦糖","樺木","刺柏","皮革","威士忌","干邑","白蘭地","肉桂","丁香","番紅花","孜然","胡椒","薑","安息香","秘魯香膏","咖啡","焙"],
+  wood:  ["雪松","檀","香根草","岩蘭草","杉","絲柏","松","冷杉","癒創木","烏木","木","綠葉","青草","蕨","苦橙葉","紫蘇","茶"],
+  earth: ["廣藿","苔","琥珀","香草","零陵香豆","蜂蜜","蜜","鳶尾","黃葵","麝香葵","無花果"],
+  metal: ["醛","金屬","礦物","白麝香","冰片","樟腦","薄荷","尤加利"],
+  water: ["海","水生","鹽","海藻","海洋","雨","冰","黃瓜","睡蓮"],
+};
+const BAZI_WEIGHT = { fire: 3, wood: 1, earth: 1, metal: -1, water: -1 };
+function baziScore(p) {
+  const n = p.notes || {};
+  const layers = [[n.top || [], 0.5], [n.middle || [], 1], [n.base || [], 1]];
+  let score = 0, fireHits = 0;
+  for (const [arr, lw] of layers) arr.forEach((note) => {
+    for (const el of ["fire", "metal", "water", "wood", "earth"]) {   // 每個香調只算一個五行，火與忌神優先比對
+      if (BAZI_ELEMENT_NOTES[el].some((k) => String(note).indexOf(k) >= 0)) {
+        score += BAZI_WEIGHT[el] * lw; if (el === "fire") fireHits += lw; break;
+      }
+    }
+  });
+  score += (fireLevel(p) || 0) * 1.5;
+  return { score, fireHits };
 }
 
 // ── 睡前／侍寢香適合度 ──────────────────────────────────
@@ -1382,6 +1409,11 @@ function runFilter() {
       keys.forEach((key) => {
         const opt = FACETS[facet].options.find((o) => o.key === key);
         if (!opt) return;
+        if (facet === "mood" && key === "bazi") {
+          const b = baziScore(p);
+          if (b.score >= 6 && b.fireHits > 0) { groupHit += 1; tagFit += b.score; reasons.push(opt.label); } else miss = true;
+          return;
+        }
         if (facet === "mood" && key === "fire") {
           const fv = fireLevel(p);
           if (fv >= 2) { groupHit += 1; tagFit += fv; reasons.push(opt.label); } else miss = true;
