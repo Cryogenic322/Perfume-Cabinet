@@ -975,8 +975,8 @@ function astroStars(moonIdx, phase) {
   return { stars: r, house: h, theme: ASTRO_HOUSES[d] };
 }
 // ── 行運對本命盤（astronomy-engine，MIT 授權，檔案放在 repo 內，不連外部服務）──────
-// 本命盤：1995-03-22 申時（取 16:00），台灣（UTC+8）。出生時間只影響本命月亮約 ±1°，不算上升與宮位。
-const NATAL_TIME = new Date(Date.UTC(1995, 2, 22, 8, 0, 0));
+// 本命盤：1995-03-22 15:53（使用者確認），台灣（UTC+8）。上升約在處女座 0–2°，離獅子座很近，目前不用上升與宮位。
+const NATAL_TIME = new Date(Date.UTC(1995, 2, 22, 7, 53, 0));
 const PLANETS = [
   { key: "Sun", zh: "太陽", rule: "自我、活力、方向" },
   { key: "Moon", zh: "月亮", rule: "情緒、身體狀態、安全感" },
