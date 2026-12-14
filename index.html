@@ -196,9 +196,10 @@
   .weather-sect { margin-top: -6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .weather-line { font-size: 12px; color: var(--muted); }
   .weather-x { border: none; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
-  .lucky-nav { display: flex; gap: 6px; justify-content: center; margin: 14px 0 4px; }
+  .lucky-nav { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 14px 0 4px; }
   .lucky-btn { border: 1px solid var(--border-2); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 7px 18px; border-radius: 999px; cursor: pointer; transition: all .18s; font-family: inherit; }
   .lucky-btn.on { border-color: #C9A85C; color: var(--gold-text); background: rgba(201,168,92,0.10); }
+  @media (max-width: 480px) { .lucky-btn { padding: 7px 11px; } }
   .astro-glyph { font-size: 46px; line-height: 1; color: #C9A85C; margin-bottom: 6px; }
   .astro-stars { margin-top: 16px; padding: 12px 16px; border: 1px solid var(--border-2); border-radius: 12px; }
   .astro-star-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 4px 0; color: var(--text-chip); }
@@ -403,7 +404,7 @@ Object.assign(TAROT_NAME_ZH, {
   for (const r in ranks) for (const su in suits) TAROT_NAME_ZH[r + " of " + su] = suits[su] + ranks[r];
 })();
 const TAROT_TOPICS = [
-  { key: "overall", label: "整體" }, { key: "work", label: "工作" }, { key: "love", label: "感情" }, { key: "money", label: "金錢" },
+  { key: "overall", label: "整體" }, { key: "work", label: "工作" }, { key: "love", label: "感情" }, { key: "money", label: "金錢" }, { key: "health", label: "健康" },
 ];
 // 完整 78 張牌（本機抽牌，不連網）。大牌元素依黃金黎明的星象對應，小牌依花色。
 const TAROT_MAJOR = [
@@ -427,7 +428,7 @@ function tarotCardByName(name) {
 }
 // 內建解牌資料庫（tarot-data.json，同站載入，不經第三方）
 let TAROT_DB = null, TAROT_DB_LOADING = null, TAROT_DB_ERROR = "";
-const TAROT_DB_VERSION = "2026-11-17";   // 改了 tarot-data.json 就換這個字串，裝置上的快取會自動更新
+const TAROT_DB_VERSION = "2026-12-14";   // 改了 tarot-data.json 就換這個字串，裝置上的快取會自動更新
 function tarotDataURL() {
   // 不管網址結尾有沒有斜線、有沒有 index.html，都指向同一個資料夾裡的 tarot-data.json
   let path = location.pathname;
@@ -1108,7 +1109,7 @@ function ensureAstro() {
   const house = ((moonIdx - ASC_SIGN) % 12 + 12) % 12;
   const stars = tr ? transitStars(tr, phase) : astroStars(moonIdx, phase).stars;
   const saved0 = (ST.astroSaved && ST.astroSaved.day === todayKey()) ? ST.astroSaved : null;
-  const saved = saved0 && saved0.v === 5 ? saved0 : (saved0 ? { perfumeId: saved0.perfumeId, fortune: "" } : null);   // 舊版運勢重寫一次
+  const saved = saved0 && saved0.v === 6 ? saved0 : (saved0 ? { perfumeId: saved0.perfumeId, fortune: "" } : null);   // 舊版運勢重寫一次
   let perfume = saved && saved.perfumeId ? ST.collection.find((c) => c.id === saved.perfumeId) : null;
   if (!perfume) perfume = perfumeForElement(ZODIAC[moonIdx].el, "astro" + todayKey() + moonIdx);
   ST.astro = { day: todayKey(), moonIdx, phase, tr, aspect: astroAspect(moonIdx),
@@ -1168,14 +1169,14 @@ async function generateAstroFortune() {
     "宮位（上升處女座為第 1 宮，整宮制）：" + (a.tr ? PLANETS.map((x) => x.zh + "在第 " + solarHouseOf(a.tr.sky[x.key]) + " 宮（" + ASTRO_HOUSES[solarHouseOf(a.tr.sky[x.key]) - 1] + "）").join("、") : "") + "\n" +
     "月相" + a.phase + "\n" +
     "今日星等（滿分 5）：整體 " + rs.overall + "、工作 " + rs.work + "、金錢 " + rs.money + "、感情 " + rs.love + "、健康 " + rs.health + "\n\n" +
-    "請用繁體中文、台灣用語寫，總長 200～280 字，分成四段，每段開頭用下面的標題，段與段之間換行：\n" +
+    "請用繁體中文、台灣用語寫，總長 250～340 字，分成五段，每段開頭用下面的標題，段與段之間換行：\n" +
     "【整體】點出今天影響最大的一兩個相位，再帶到行星落在哪一宮帶來的氛圍。\n" +
-    "【工作】【感情】【金錢】各寫具體情境與一個建議，要對應到相關的相位或宮位（例如金星管感情和花錢、水星管溝通與文書、火星管衝勁與衝突，第 5、7 宮管感情，第 2、8 宮管金錢，第 6、10 宮管工作），語氣要跟該項星等一致。\n\n" +
+    "【工作】【感情】【金錢】【健康】各寫具體情境與一個建議，要對應到相關的相位或宮位（例如金星管感情和花錢、水星管溝通與文書、火星管衝勁與衝突、月亮管情緒與作息、太陽管體力，第 5、7 宮管感情，第 2、8 宮管金錢，第 6、10 宮管工作，第 1、6、12 宮管身體與休息），語氣要跟該項星等一致。健康段只談作息、體力、壓力與放鬆，不做醫療判斷。\n\n" +
     "規則：只能使用上面列出的星象，不要編造其他行星、相位或宮位。要點名相位（例如「金星三分你的本命月亮」）。不要用「或許」「可能」「也許」這類含糊的詞，不要用破折號。不要提到香水或氣味。不要前言、結語或引號。";
   const text = await aiChat(prompt, { temperature: 0.7, max_tokens: 800 });
   if (text && ST.astro === a) {
     a.fortune = text; a.aiSource = true;
-    ST.astroSaved = { day: a.day, v: 5, fortune: text, perfumeId: p ? p.id : null };
+    ST.astroSaved = { day: a.day, v: 6, fortune: text, perfumeId: p ? p.id : null };
     try { await store.put({ id: "astro_today", _marker: true, value: ST.astroSaved }); } catch (e) {}
   }
   a.aiLoading = false;
