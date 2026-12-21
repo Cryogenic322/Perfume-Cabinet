@@ -114,6 +114,15 @@
   .rec-orig { font-size: 12px; font-style: italic; color: var(--muted); margin-top: 1px; }
   .rec-reason { font-size: 13px; color: var(--text-chip); line-height: 1.6; margin: 8px 0 0; }
 
+  .ai-box { margin: 4px 0 18px; padding: 14px 14px 12px; border-radius: 14px; border: 1px solid rgba(201,168,92,0.42); background: rgba(201,168,92,0.07); }
+  .ai-title { font-size: 15px; font-weight: 700; color: var(--gold-text); }
+  .ai-sub { font-size: 12.5px; color: var(--muted); margin: 3px 0 10px; line-height: 1.55; }
+  .ai-row { display: flex; gap: 8px; align-items: stretch; }
+  .ai-row .input { flex: 1; min-width: 0; }
+  .ai-row .save-btn { width: auto; margin-top: 0; padding: 0 16px; white-space: nowrap; flex-shrink: 0; }
+  .ai-box .rec-list { margin-top: 12px; padding-top: 10px; }
+  .ai-why { font-size: 13px; line-height: 1.65; color: var(--text-soft); margin: 4px 0 2px; }
+  .ai-tip { font-size: 12.5px; line-height: 1.6; color: var(--text-desc); margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border-2); }
   .rec-list { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border-2); }
   .rec-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
   .rec-count { font-size: 11px; color: var(--text-count); background: var(--border-2); border-radius: 999px; padding: 2px 9px; }
@@ -645,6 +654,8 @@ const ST = {
   tarotTopic: "overall",  // 塔羅想看的主題
   luckyMode: "tarot",     // "tarot" | "astro"
   astro: null,            // 今日星象與幸運香水
+  aiText: "",             // 給 AI 的今日行程／心情
+  aiPick: null,           // AI 挑選結果 { loading | error | day, picks:[{key, why}], tip }
 };
 function emptyForm() { return { name:"", nameZh:"", brand:"", year:"", top:"", middle:"", base:"", description:"" }; }
 
@@ -1326,6 +1337,7 @@ function flipTarot() {
 
 function syncFilterInputs() {
   const q = document.getElementById("search-text"); if (q) ST.searchText = q.value;
+  const t = document.getElementById("ai-text"); if (t) ST.aiText = t.value;
   const a = document.getElementById("avoid-text"); if (a) ST.avoidText = a.value;
 }
 function toggleFilter(facet, key) {
@@ -1386,6 +1398,78 @@ function weatherFitOf(p) {
   return ST.weather.weights.reduce((a, w, i) => a + w * v[i], 0);
 }
 
+// ── AI 挑今天最適合的一瓶 ──────────────────────────────
+// 把收藏（香調、濃度、四季適配、心情場合標註）連同日期、天氣、行程心情與已選條件交給 AI，
+// 只能從收藏裡挑：首選一瓶＋備選兩瓶，附理由與噴法建議。名稱對不上收藏的一律丟掉。
+const TAG_ZH = ["清新提神","沉靜療癒","溫暖包覆","性感神秘","優雅乾淨","日常上班","約會","居家放鬆","正式場合","夏日外出"];
+function aiKeyOf(name) { return String(name || "").replace(/（[^）]*）|\([^)]*\)/g, "").replace(/\s+/g, "").trim(); }
+function findInCollection(name) {
+  const k = aiKeyOf(name); if (!k) return null;
+  return ST.collection.find((p) => aiKeyOf(p.nameZh) === k) ||
+         ST.collection.find((p) => aiKeyOf(p.name) === k) ||
+         ST.collection.find((p) => { const z = aiKeyOf(p.nameZh); return z && (z.indexOf(k) >= 0 || k.indexOf(z) >= 0); }) || null;
+}
+async function aiPickToday() {
+  syncFilterInputs();
+  if (!ST.collection.length) return;
+  if (typeof puter === "undefined" || !puter.ai || !puter.ai.chat) { ST.aiPick = { error: "AI 服務沒有載入，請確認網路後重新整理頁面。" }; render(); return; }
+  ST.aiPick = { loading: true }; render();
+  const d = new Date(), m = d.getMonth() + 1;
+  const seasonNow = m >= 3 && m <= 5 ? "春" : m >= 6 && m <= 9 ? "夏" : m >= 10 && m <= 11 ? "秋" : "冬";
+  const dateStr = d.getFullYear() + "/" + String(m).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0") + "（星期" + "日一二三四五六"[d.getDay()] + "）";
+  const W = ST.weather && ST.weather.weights ? ST.weather : null;
+  const weatherStr = W ? "氣溫 " + W.temp + "°C，體感 " + W.feel + "°C，濕度 " + W.humid + "%（" + W.label + "）" : "沒有提供，請依季節判斷";
+  const chosen = [];
+  ["season", "family", "mood", "occasion"].forEach((f) => (ST.filters[f] || []).forEach((k) => {
+    const o = FACETS[f].options.find((x) => x.key === k); if (o) chosen.push(o.label.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim());
+  }));
+  const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1);
+  const lines = ST.collection.map((p) => {
+    const n = p.notes || {}, sv = seasonVector(p), tp = tagProfile(p);
+    const tags = tp ? TAG_KEYS.filter((k) => tp[k] >= 2).map((k) => TAG_ZH[TAG_KEYS.indexOf(k)]) : [];
+    if (sleepScore(p) >= SLEEP_MIN) tags.push("睡前");
+    return "- " + p.nameZh + "｜" + (p.brand || "") + (concOf(p) ? "｜" + concOf(p) : "") + (p.favorite ? "｜我的最愛" : "") +
+      "｜前調：" + ((n.top || []).join("、") || "無") + "；中調：" + ((n.middle || []).join("、") || "無") + "；後調：" + ((n.base || []).join("、") || "無") +
+      (sv ? "｜四季適配 春" + fmt(sv[0]) + " 夏" + fmt(sv[1]) + " 秋" + fmt(sv[2]) + " 冬" + fmt(sv[3]) : "") +
+      (tags.length ? "｜適合：" + tags.join("、") : "");
+  }).join("\n");
+  const prompt = "你是熟悉台灣氣候的香水顧問。請從下面「我的收藏」裡，挑出今天最適合我擦的一瓶，再給兩瓶備選。\n\n" +
+    "今天：" + dateStr + "，台灣現在是" + seasonNow + "季。\n" +
+    "天氣：" + weatherStr + "\n" +
+    "我今天的行程或心情：" + (ST.aiText.trim() || "沒有特別說明") + "\n" +
+    (chosen.length ? "我想要的條件：" + chosen.join("、") + "\n" : "") +
+    (ST.avoidText.trim() ? "想避開的氣味：" + ST.avoidText.trim() + "\n" : "") +
+    "\n判斷原則：\n" +
+    "1. 只能從收藏清單挑，名稱要和清單上的中文名完全一樣。\n" +
+    "2. 先看天氣與季節：悶熱潮濕時避開厚重的琥珀、皮革、菸草、美食調；冷的時候可以選溫暖濃郁的款。盡量不要選當季適配低於 0.6 的款。\n" +
+    "3. 再看行程與心情：上班選不打擾人的，約會、正式場合、居家放鬆、睡前各有不同；有寫心情就照顧心情。\n" +
+    "4. 三瓶要彼此有差異，不要三瓶同一種類型。\n" +
+    "5. 理由要具體，說出這瓶的哪個香調、為什麼適合今天的天氣或行程，每瓶一到兩句。\n" +
+    "6. 最後給一句今天的噴法建議（噴幾下、噴哪裡），依天氣、濃度和場合調整。\n" +
+    "7. 用繁體中文、全形標點，不用破折號，不用「或許」「可能」這類含糊詞。\n\n" +
+    "只輸出 JSON，不要任何其他文字，格式：\n" +
+    '{"pick":{"name":"","why":""},"alts":[{"name":"","why":""},{"name":"","why":""}],"tip":""}' + "\n\n" +
+    "我的收藏：\n" + lines;
+  let data = null;
+  try {
+    const text = await aiChat(prompt);
+    const mm = text && text.match(/\{[\s\S]*\}/);
+    if (mm) data = JSON.parse(mm[0]);
+  } catch (e) { data = null; }
+  const raw = data ? [data.pick].concat(Array.isArray(data.alts) ? data.alts : []) : [];
+  const picks = [], seen = {};
+  raw.forEach((x) => {
+    if (!x || !x.name) return;
+    const p = findInCollection(x.name);
+    if (!p || seen[p.nameZh]) return;
+    seen[p.nameZh] = true;
+    picks.push({ key: p.nameZh, why: String(x.why || "").trim() });
+  });
+  if (!picks.length) { ST.aiPick = { error: "AI 這次沒有給出可用的結果，請再按一次試試。" }; render(); return; }
+  ST.aiPick = { day: todayKey(), input: ST.aiText.trim(), weather: W ? weatherStr : "", picks: picks.slice(0, 3), tip: data && data.tip ? String(data.tip).trim() : "" };
+  try { await store.put({ id: "ai_pick_today", _marker: true, value: ST.aiPick }); } catch (e) {}
+  render();
+}
 function resetFilters() {
   ST.filters = { season: [], family: [], mood: [], occasion: [] };
   ST.avoidText = ""; ST.searchText = ""; ST.filterResult = null; ST.weather = null;
@@ -1647,6 +1731,25 @@ function render() {
       resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring ? ' 為你推薦' : ' 搜尋結果') + '</span><span class="rec-count">' + fr.list.length + ' 款</span></div>' + rows + '</div>';
     }
   }
+  let aiRes = "";
+  const AP = ST.aiPick;
+  if (AP && AP.loading) aiRes = '<div class="hint">' + IC.spinner(13) + ' AI 正在翻你的香水櫃…</div>';
+  else if (AP && AP.error) aiRes = '<div class="hint">' + esc(AP.error) + '</div>';
+  else if (AP && AP.picks) {
+    const rows = AP.picks.map((x, i) => {
+      const p = ST.collection.find((c) => c.nameZh === x.key); if (!p) return "";
+      const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
+      return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + ' <span class="hit-pill">' + (i === 0 ? '首選' : '備選') + '</span></div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' +
+        (x.why ? '<div class="ai-why">' + esc(x.why) + '</div>' : '') + pyramidHTML(p.notes, true) + '</div></div>';
+    }).join("");
+    const basis = '依據：' + (AP.weather ? '天氣 ' + AP.weather.replace(/（.*$/, '') : '季節') + (AP.input ? '、行程心情' : '');
+    aiRes = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + ' AI 今日之選</span><span class="rec-count">' + esc(basis) + '</span></div>' + rows +
+      (AP.tip ? '<div class="ai-tip">噴法：' + esc(AP.tip) + '</div>' : '') + '</div>';
+  }
+  const aiBox = '<div class="ai-box"><div class="ai-title">✦ 讓 AI 幫我挑</div>' +
+    '<div class="ai-sub">寫下今天的行程或心情，AI 會從你的收藏挑出最適合的一瓶，另外給兩瓶備選。按過天氣按鈕、選了下面的條件，也會一起考慮。</div>' +
+    '<div class="ai-row"><input class="input" id="ai-text" value="' + esc(ST.aiText) + '" placeholder="例如：上班開會，晚上和朋友吃火鍋"><button class="save-btn" id="ai-run"' + (AP && AP.loading ? ' disabled' : '') + '>' + (AP && AP.picks ? '重新挑' : '幫我挑') + '</button></div>' +
+    aiRes + '</div>';
   const W = ST.weather;
   let weatherHTML = '<button class="fchip weather-btn" id="weather-btn">☀ 依今天天氣推薦</button>';
   if (W && W.loading) weatherHTML = '<span class="weather-line">' + IC.spinner(11) + ' 定位並讀取天氣中…</span>';
@@ -1654,6 +1757,7 @@ function render() {
   else if (W && W.weights) weatherHTML = '<button class="fchip on weather-btn" id="weather-btn" title="重新讀取">☀ ' + W.temp + '°C（體感 ' + W.feel + '°C）・濕度 ' + W.humid + '%・' + W.label + '</button>' +
     '<button class="weather-x" id="weather-off" aria-label="取消天氣條件">×</button>';
   const filterBody =
+    aiBox +
     '<div class="filter-sect"><input class="input" id="search-text" value="' + esc(ST.searchText) + '" placeholder="🔍 名稱、品牌或想要的氣味，多個用、或空格分隔"></div>' +
     '<div class="filter-sect"><div class="f-sect-title">' + FACETS.season.title + '</div><div class="fchip-row">' + facetChips("season") + '</div></div>' +
     '<div class="filter-sect weather-sect">' + weatherHTML + '</div>' +
@@ -1794,6 +1898,8 @@ function bind() {
   document.querySelectorAll("[data-colbrand]").forEach((b) => b.onclick = () => { syncFilterInputs(); ST.collectionBrand = b.getAttribute("data-colbrand") || null; render(); });
   document.querySelectorAll("[data-facet]").forEach((b) => b.onclick = () => toggleFilter(b.getAttribute("data-facet"), b.getAttribute("data-fkey")));
   const rf = document.getElementById("run-filter"); if (rf) rf.onclick = runFilter;
+  const air = document.getElementById("ai-run"); if (air) air.onclick = () => { if (!(ST.aiPick && ST.aiPick.loading)) aiPickToday(); };
+  const ait = document.getElementById("ai-text"); if (ait) ait.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing && !(ST.aiPick && ST.aiPick.loading)) { e.preventDefault(); aiPickToday(); } };
   const wb = document.getElementById("weather-btn"); if (wb) wb.onclick = () => { syncFilterInputs(); fetchWeather(); };
   const wo = document.getElementById("weather-off"); if (wo) wo.onclick = () => { syncFilterInputs(); ST.weather = null; if (ST.filterResult) runFilter(); else render(); };
   const st = document.getElementById("search-text"); if (st) st.onkeydown = (e) => { if (e.key === "Enter") runFilter(); };
@@ -1814,6 +1920,8 @@ function bind() {
   const savedTheme = raw.find((x) => x.id === "pref_theme");
   if (savedTheme && savedTheme.value === "dark") ST.theme = "dark";
   applyTheme();
+  const savedAi = raw.find((x) => x.id === "ai_pick_today");
+  if (savedAi && savedAi.value && savedAi.value.day === todayKey()) { ST.aiPick = savedAi.value; ST.aiText = savedAi.value.input || ""; }
   const savedTarot = raw.find((x) => x.id === "tarot_today");
   if (savedTarot && savedTarot.value) ST.tarotSaved = savedTarot.value;
   const cachedTarot = raw.find((x) => x.id === "tarot_db");
