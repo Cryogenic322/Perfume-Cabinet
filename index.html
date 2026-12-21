@@ -1172,8 +1172,17 @@ function astroFallbackText(a) {
 }
 // 呼叫 Puter.js 的 AI：模型由強到弱依序嘗試，前面的用不了就往後退
 const AI_MODELS = ["gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano"];
-async function aiChat(prompt, opts) {
-  for (const model of AI_MODELS) {
+const AI_MODELS_LIGHT = ["gpt-5.4-mini", "gpt-5.4-nano"];   // AI 挑香水用省額度的模型
+// Puter 是「使用者付費」：每個帳號有每月免費額度，用完時 Puter 會自己跳出 Low Balance 視窗。
+// 一偵測到額度不足就停，不再換模型重試（每試一次就多跳一次視窗），並記下日期，自動觸發的呼叫三天內先不打。
+let AI_CREDIT_OUT_AT = 0;
+function aiCreditOutRecently() { return AI_CREDIT_OUT_AT && Date.now() - AI_CREDIT_OUT_AT < 3 * 86400000; }
+function isCreditError(e) {
+  let t = ""; try { t = JSON.stringify(e) + " " + String(e && e.message || ""); } catch (x) { t = String(e); }
+  return /insufficient_funds|402|low balance|not have enough funding|subscription_required/i.test(t);
+}
+async function aiChat(prompt, opts, models) {
+  for (const model of (models || AI_MODELS)) {
     try {
       const resp = await puter.ai.chat(prompt, Object.assign({ model }, opts));
       let text = "";
@@ -1182,8 +1191,18 @@ async function aiChat(prompt, opts) {
       else if (resp && resp.text) text = resp.text;
       if (Array.isArray(text)) text = text.map((x) => (x && x.text) || "").join("");
       text = String(text || "").trim();
-      if (text) return text;
-    } catch (e) { /* 換下一個模型 */ }
+      if (text) {
+        if (AI_CREDIT_OUT_AT) { AI_CREDIT_OUT_AT = 0; try { await store.del("ai_credit_out"); } catch (x) {} }
+        return text;
+      }
+    } catch (e) {
+      if (isCreditError(e)) {
+        AI_CREDIT_OUT_AT = Date.now();
+        try { await store.put({ id: "ai_credit_out", _marker: true, value: AI_CREDIT_OUT_AT }); } catch (x) {}
+        return "";
+      }
+      /* 其他錯誤：換下一個模型 */
+    }
   }
   return "";
 }
@@ -1192,6 +1211,7 @@ async function generateAstroFortune() {
   if (!a || a.aiTried) return;
   a.aiTried = true;
   if (typeof puter === "undefined" || !puter.ai || !puter.ai.chat) return;
+  if (aiCreditOutRecently()) return;   // 額度剛用完，先顯示簡易解讀，不要每次打開都跳 Puter 的視窗
   a.aiLoading = true; render();
   const p = a.perfume; const mz = ZODIAC[a.moonIdx]; const rs = a.rating.stars;
   let sky = "", natal = "", hits = "（今天沒有落在容許度內的主要相位）", retro = "無";
@@ -1424,13 +1444,18 @@ async function aiPickToday() {
     const o = FACETS[f].options.find((x) => x.key === k); if (o) chosen.push(o.label.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, "").trim());
   }));
   const fmt = (v) => (Math.round(v * 10) / 10).toFixed(1);
-  const lines = ST.collection.map((p) => {
-    const n = p.notes || {}, sv = seasonVector(p), tp = tagProfile(p);
+  // 只送當季（或今天天氣）還算合適的款，減少用量；剩太少就全送
+  const si = { "春": 0, "夏": 1, "秋": 2, "冬": 3 }[seasonNow];
+  const fitNow = (p) => { if (W) { const f = weatherFitOf(p); if (f != null) return f; } const v = seasonVector(p); return v ? v[si] : null; };
+  let pool = ST.collection.filter((p) => { const f = fitNow(p); return f == null || f >= 0.45; });
+  if (pool.length < 10) pool = ST.collection.slice();
+  const lines = pool.map((p) => {
+    const n = p.notes || {}, fit = fitNow(p), tp = tagProfile(p);
     const tags = tp ? TAG_KEYS.filter((k) => tp[k] >= 2).map((k) => TAG_ZH[TAG_KEYS.indexOf(k)]) : [];
     if (sleepScore(p) >= SLEEP_MIN) tags.push("睡前");
     return "- " + p.nameZh + "｜" + (p.brand || "") + (concOf(p) ? "｜" + concOf(p) : "") + (p.favorite ? "｜我的最愛" : "") +
       "｜前調：" + ((n.top || []).join("、") || "無") + "；中調：" + ((n.middle || []).join("、") || "無") + "；後調：" + ((n.base || []).join("、") || "無") +
-      (sv ? "｜四季適配 春" + fmt(sv[0]) + " 夏" + fmt(sv[1]) + " 秋" + fmt(sv[2]) + " 冬" + fmt(sv[3]) : "") +
+      (fit != null ? "｜今天適配 " + fmt(fit) : "") +
       (tags.length ? "｜適合：" + tags.join("、") : "");
   }).join("\n");
   const prompt = "你是熟悉台灣氣候的香水顧問。請從下面「我的收藏」裡，挑出今天最適合我擦的一瓶，再給兩瓶備選。\n\n" +
@@ -1441,7 +1466,7 @@ async function aiPickToday() {
     (ST.avoidText.trim() ? "想避開的氣味：" + ST.avoidText.trim() + "\n" : "") +
     "\n判斷原則：\n" +
     "1. 只能從收藏清單挑，名稱要和清單上的中文名完全一樣。\n" +
-    "2. 先看天氣與季節：悶熱潮濕時避開厚重的琥珀、皮革、菸草、美食調；冷的時候可以選溫暖濃郁的款。盡量不要選當季適配低於 0.6 的款。\n" +
+    "2. 先看天氣與季節：悶熱潮濕時避開厚重的琥珀、皮革、菸草、美食調；冷的時候可以選溫暖濃郁的款。盡量不要選「今天適配」低於 0.6 的款。\n" +
     "3. 再看行程與心情：上班選不打擾人的，約會、正式場合、居家放鬆、睡前各有不同；有寫心情就照顧心情。\n" +
     "4. 三瓶要彼此有差異，不要三瓶同一種類型。\n" +
     "5. 理由要具體，說出這瓶的哪個香調、為什麼適合今天的天氣或行程，每瓶一到兩句。\n" +
@@ -1452,7 +1477,7 @@ async function aiPickToday() {
     "我的收藏：\n" + lines;
   let data = null;
   try {
-    const text = await aiChat(prompt);
+    const text = await aiChat(prompt, { max_tokens: 700 }, AI_MODELS_LIGHT);
     const mm = text && text.match(/\{[\s\S]*\}/);
     if (mm) data = JSON.parse(mm[0]);
   } catch (e) { data = null; }
@@ -1465,7 +1490,12 @@ async function aiPickToday() {
     seen[p.nameZh] = true;
     picks.push({ key: p.nameZh, why: String(x.why || "").trim() });
   });
-  if (!picks.length) { ST.aiPick = { error: "AI 這次沒有給出可用的結果，請再按一次試試。" }; render(); return; }
+  if (!picks.length) {
+    ST.aiPick = { error: AI_CREDIT_OUT_AT && Date.now() - AI_CREDIT_OUT_AT < 60000
+      ? "Puter 這個月的免費 AI 額度用完了，AI 暫時不能用。額度每月會重置，不會自動扣款；跳出的 Low Balance 視窗按 Close 就好。下面的條件篩選和塔羅都不需要 AI，照常能用。"
+      : "AI 這次沒有給出可用的結果，請再按一次試試。" };
+    render(); return;
+  }
   ST.aiPick = { day: todayKey(), input: ST.aiText.trim(), weather: W ? weatherStr : "", picks: picks.slice(0, 3), tip: data && data.tip ? String(data.tip).trim() : "" };
   try { await store.put({ id: "ai_pick_today", _marker: true, value: ST.aiPick }); } catch (e) {}
   render();
@@ -1823,7 +1853,8 @@ function render() {
       } else if (ST.astro) {
         const a = ST.astro; const mz = ZODIAC[a.moonIdx]; const p = a.perfume;
         const fLabel = a.aiLoading ? "占星師解讀中…" : "今日運勢";
-        const fortune = '<div class="tarot-fortune"><div class="fortune-label">' + fLabel + '</div>' + esc(a.fortune || astroFallbackText(a)) + '</div>';
+        const fortune = '<div class="tarot-fortune"><div class="fortune-label">' + fLabel + '</div>' + esc(a.fortune || astroFallbackText(a)) +
+          (!a.fortune && !a.aiLoading && AI_CREDIT_OUT_AT ? '<div class="ai-tip">Puter 的免費 AI 額度用完了，先顯示簡易解讀。額度每月會重置，不會自動扣款。</div>' : '') + '</div>';
         const starRow = (label, n) => '<div class="astro-star-row"><span>' + label + '</span><span class="st">' + "★".repeat(n) + '<i>' + "★".repeat(5 - n) + '</i></span></div>';
         const rs = a.rating.stars;
         const starsHTML = '<div class="astro-stars">' + starRow("整體", rs.overall) + starRow("工作", rs.work) + starRow("金錢", rs.money) + starRow("感情", rs.love) + starRow("健康", rs.health) +
@@ -1920,6 +1951,8 @@ function bind() {
   const savedTheme = raw.find((x) => x.id === "pref_theme");
   if (savedTheme && savedTheme.value === "dark") ST.theme = "dark";
   applyTheme();
+  const creditOut = raw.find((x) => x.id === "ai_credit_out");
+  if (creditOut && creditOut.value) AI_CREDIT_OUT_AT = Number(creditOut.value) || 0;
   const savedAi = raw.find((x) => x.id === "ai_pick_today");
   if (savedAi && savedAi.value && savedAi.value.day === todayKey()) { ST.aiPick = savedAi.value; ST.aiText = savedAi.value.input || ""; }
   const savedTarot = raw.find((x) => x.id === "tarot_today");
