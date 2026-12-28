@@ -574,6 +574,7 @@ const LIBRARY = [
   { nameZh:"玫瑰之水", name:"Eau Rose", brand:"Diptyque", year:"2012", top:["佛手柑","黑醋栗","荔枝"], middle:["茉莉","天竺葵","玫瑰"], base:["麝香","維吉尼亞雪松","白蜂蜜"], description:"晨露玫瑰花瓣的淡雅清甜，荔枝的俏皮多汁，從清晨到夜晚的玫瑰漫步。淡香水。", longevity:1, verified:true },
   { nameZh:"重構本我", name:"Paradigme", brand:"Prada", year:"2025", top:["佛手柑","麝香"], middle:["天竺葵"], base:["秘魯香脂","安息香","癒創木"], description:"佛手柑與麝香的乾淨開場，中段是帶綠意的天竺葵，後段轉為秘魯香脂、安息香與癒創木的溫暖樹脂木質。木質東方調，風格現代沉穩。淡香精。", longevity:2, verified:true },
   { nameZh:"北釋洋流", name:"Taipei Current", brand:"Noseway", year:"2026", top:["樹葉","紫蘇葉","苦橙葉"], middle:["四季春茶","杜松","焚香"], base:["喀什米爾木","癒創木","紅檜","黃葵"], description:"以淡水河畔與台北為意象。前調「種回來的樹」是樹葉、紫蘇葉與苦橙葉的青綠，中調「降溫的風」是四季春茶、杜松與淡淡焚香，後調「溫暖的你和他」收在喀什米爾木、癒創木、紅檜與黃葵。品牌標語：「講下去，台北就會好起來。」", longevity:2, verified:true },
+  { nameZh:"檀道", name:"Tam Dao Eau de Parfum", brand:"Diptyque", year:"", top:["萊姆","芫荽","薑"], middle:["檀香","玫瑰木"], base:["雪松","柏樹","龍涎香"], description:"靈感是創辦人童年在越南的聖林，寺廟裡焚燒的檀木。淡香精版用萊姆、芫荽與薑的辛香點亮開場，主角是天鵝絨般帶奶感的邁索爾檀香，尾調是乾爽的德州雪松，比淡香水更溫暖、更有琥珀感。", longevity:2, verified:true },
   { nameZh:"松林遠岸", name:"Grand Beau Extrait de Parfum", brand:"Thomas de Monaco", year:"2024", top:["松樹","杜松子","晚香玉"], middle:["乳香","香根草","零陵香豆"], base:["黃葵","海藻","琥珀木"], description:"靈感是海邊沙丘後的松樹林蔭：松針與杜松子開場，中段乳香與香根草帶出乾燥木質和一點煙感，尾調是海藻的鹹味與黃葵。清冷的松林海風，個性鮮明。調香師 Maurus Bachmann。", longevity:3, verified:true },
   { nameZh:"荒蕪果實", name:"I Am Trash - Les Fleurs du Déchet", brand:"Etat Libre d'Orange", year:"2018", top:["蘋果","綠柑橘","苦橙"], middle:["玫瑰","龍涎酮","草莓"], base:["雪松","檀香","Akigalawood"], description:"解放橘郡的永續作品，香材全部來自其他香水生產後回收再製的原料。聞起來像剛切開的蘋果與草莓，帶淡淡玫瑰，尾調是雪松與檀香的柔和木質，甜而不膩，有點古早味糖果的感覺。調香師 Daniela Andrier。", longevity:2, verified:true },
   { nameZh:"藍色男性淡香精", name:"Bleu de Chanel Eau de Parfum", brand:"Chanel", year:"2014", top:["葡萄柚","檸檬","薄荷","佛手柑","粉紅胡椒","醛","芫荽"], middle:["薑","茉莉","肉豆蔻","甜瓜"], base:["焚香","琥珀","雪松","檀香","琥珀木","廣藿香","岩玫瑰"], description:"藍色男性的淡香精版，比淡香水多了琥珀與檀香的圓潤感。柑橘清爽開場，焚香木質收尾，是上班與正式場合的經典安全牌。調香師 Jacques Polge。", longevity:2, verified:true },
@@ -590,8 +591,8 @@ const LIBRARY = [
 // 已移出收藏的款（2026-11-03 更新）。在這之前存在裝置上的同名項目，開啟時會自動清掉；
 // 之後若你自己再手動新增同名香水，不受影響。
 const RETIRED_AT = 1793801158033;
-const RETIRED_ZH = ["廣藿之匣","盤羊","龍","梵音藏心","肌膚之華","純粹繆思","別樣13","檀香 33","檀道","布列塔尼的空氣","北國雪松","熾","熄燈禮拜","阿提密西亞","希臘無花果","無極烏龍","醉心檸香","一生之水（男）","N°5 低調奢華版","金木犀19","像你這樣的人","冥府之路","米拉塞蒂","木蘭詩語","樹果19","赤霞橘光","艾底希思","牧羊少年","月亮女神","公雞","玫瑰追憶","泡泡浴"];
-const RETIRED_EN = ["Empressa","The World According to Arthur","The Inimitable Mr. Penhaligon","Another 13","Santal 33","Hwyl","Cedrus (Atelier des Fleurs)","Miraceti","Pure Musc For Her","Tam Dao","Philosykos","Passage d'Enfer","You or Someone Like You","Fleur de Peau","Artemisia","Eidesis","Magnolia Alba","Un Air de Bretagne","Tenebrae 26","Dzongkha","L'Eau d'Issey Pour Homme","Osmanthus 19","Baie 19","Orange Sanguine","Oolang Infini","Cédrat Enivrant","N°5 Eau Première","Luna","Monsieur Beauregard","Mémoire de Roses","Bubble Bath"];
+const RETIRED_ZH = ["廣藿之匣","盤羊","龍","梵音藏心","肌膚之華","純粹繆思","別樣13","檀香 33","布列塔尼的空氣","北國雪松","熾","熄燈禮拜","阿提密西亞","希臘無花果","無極烏龍","醉心檸香","一生之水（男）","N°5 低調奢華版","金木犀19","像你這樣的人","冥府之路","米拉塞蒂","木蘭詩語","樹果19","赤霞橘光","艾底希思","牧羊少年","月亮女神","公雞","玫瑰追憶","泡泡浴"];
+const RETIRED_EN = ["Empressa","The World According to Arthur","The Inimitable Mr. Penhaligon","Another 13","Santal 33","Hwyl","Cedrus (Atelier des Fleurs)","Miraceti","Pure Musc For Her","Philosykos","Passage d'Enfer","You or Someone Like You","Fleur de Peau","Artemisia","Eidesis","Magnolia Alba","Un Air de Bretagne","Tenebrae 26","Dzongkha","L'Eau d'Issey Pour Homme","Osmanthus 19","Baie 19","Orange Sanguine","Oolang Infini","Cédrat Enivrant","N°5 Eau Première","Luna","Monsieur Beauregard","Mémoire de Roses","Bubble Bath"];
 
 // ── 持久儲存：IndexedDB ──────────────────────────────
 const DB_NAME = "perfume-cabinet", STORE = "perfumes";
@@ -660,6 +661,7 @@ function allNotesOf(p) {
 // 有 Fragrantica 社群投票的款用投票換算（狐狸、羚羊、公牛、黑澤）；
 // 其他依香調、香評與調性推估，並已考慮台灣夏天濕熱、重香易膩。
 const SEASON_PROFILE = {
+  "檀道":[0.7,0.35,0.9,0.9],
   "松林遠岸":[0.86,0.65,0.94,0.52], "荒蕪果實":[0.98,0.83,0.41,0.15],
   "藍色男性淡香精":[0.98,0.9,0.93,0.73], "曠野之心淬鍊香精":[0.47,0.18,0.87,0.98], "自信無界":[0.88,0.55,0.98,0.79],
   "Roberto Cavalli 女性淡香精":[0.47,0.25,0.98,0.9], "Chloé 同名女性淡香精":[0.98,0.64,0.53,0.37], "柏林少女":[0.79,0.34,0.98,0.7],
@@ -751,6 +753,7 @@ function seasonVector(p) {
 // 欄位順序：[清新提神, 沉靜療癒, 溫暖包覆, 性感神秘, 優雅乾淨, 日常上班, 約會, 居家放鬆, 正式場合, 夏日外出]
 const TAG_KEYS = ["fresh","calm","warm","sensual","clean","work","date","home","formal","summer"];
 const TAG_PROFILE = {
+  "檀道":[0,3,2,1,2,2,1,3,1,0],
   "松林遠岸":[3,2,0,1,1,1,0,0,1,2],
   "荒蕪果實":[2,0,0,0,1,3,2,1,0,2],
   "藍色男性淡香精":[2,0,1,1,2,3,2,0,3,1],
@@ -821,6 +824,7 @@ function tagProfile(p) {
 
 // 濃度：香精（Parfum／Elixir）、淡香精（EDP）、淡香水（EDT）、古龍水（EDC）、身體噴霧、織品噴霧。查不到的款不填，畫面上就不顯示。
 const CONC_PROFILE = {
+  "檀道": "淡香精",
   "松林遠岸": "香精", "荒蕪果實": "淡香精",
   "藍色男性淡香精": "淡香精", "曠野之心淬鍊香精": "香精", "自信無界": "淡香精", "Roberto Cavalli 女性淡香精": "淡香精", "Chloé 同名女性淡香精": "淡香精", "柏林少女": "淡香精", "時尚鉑金": "香精", "摯愛男性香精": "香精", "英雄神話男性香精": "香精",
   "公鹿": "淡香精", "狐狸": "淡香精", "獵犬": "淡香精", "羚羊": "淡香精", "公牛": "淡香精", "犀牛": "淡香精", "英國梨與小蒼蘭": "古龍水", "Pure": "淡香精", "Savon": "淡香精", "島嶼青蕨": "淡香精", "高山包種": "織品噴霧", "凍頂烏龍": "織品噴霧", "冥府之路彼岸花": "淡香精", "租賃心臟": "淡香精", "過度換氣": "淡香精", "未付思緒": "淡香精", "雪盲症": "淡香精", "妄聽症": "淡香精", "失語症": "淡香精", "狂戀苦艾": "淡香精", "一生之鹽": "淡香水", "柑橘綠茶": "淡香精", "001 男性淡香精": "淡香精", "奇蹟天光": "淡香水", "鈴蘭": "淡香精", "SALT & WAVES 身體噴霧": "身體噴霧", "白茶": "淡香精", "No.39 Robe White": "淡香精", "晶豔": "淡香水", "玫瑰金漾 綻放喜悅": "淡香精", "Miss Dior 香氛": "淡香精", "Mystery for Him": "淡香精", "Green Sandalwood": "淡香精", "茶之外": "淡香精", "淘氣大野狼": "淡香水", "黑澤": "淡香水", "黑澤運動版": "淡香水", "黑胡桃木": "淡香水", "紳藍時尚": "淡香水", "慵懶早晨": "淡香水", "傾城之魅運動": "淡香水", "甦醒森林": "古龍水", "壁爐火光": "淡香水", "北國雪松精粹": "淡香精", "Club de Nuit Sillage": "淡香精", "玫瑰之水": "淡香水", "重構本我": "淡香精", "書寫願景": "織品噴霧", "粽葉金桔": "織品噴霧", "貓咪頭頂的氣味": "織品噴霧"
@@ -877,6 +881,7 @@ function baziScore(p) {
 // ── 睡前／侍寢香適合度 ──────────────────────────────────
 // 0–1，畫面上不顯示數字。有實際討論的款依社群心得，其餘依香調通則推估（中後調為主，薄荷、樟腦、焦油、孜然等強刺激扣分）。
 const SLEEP_PROFILE = {
+  "檀道":0.7,
   "荒蕪果實":0.5, "松林遠岸":0.3,
   "藍色男性淡香精":0.5, "Roberto Cavalli 女性淡香精":0.5, "Chloé 同名女性淡香精":0.5, "時尚鉑金":0.5, "摯愛男性香精":0.5, "英雄神話男性香精":0.5,
   "柏林少女":0.3, "曠野之心淬鍊香精":0.3, "自信無界":0.3,
