@@ -1697,8 +1697,7 @@ function render() {
         return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' + why + pyramidHTML(p.notes, true) + '</div></div>';
       }).join("");
       const more = fr.list.length > PICK_N;
-      resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring ? ' 為你推薦' : ' 搜尋結果') + '</span><span class="rec-count">' +
-        (more ? '從 ' + fr.list.length + ' 款裡抽 ' + PICK_N + ' 款' : fr.list.length + ' 款') + '</span></div>' + rows +
+      resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring ? ' 為你推薦' : ' 搜尋結果') + '</span></div>' + rows +
         (more ? '<div class="reroll-row"><button class="reroll-btn" id="reroll">↻ 重抽</button></div>' : '') + '</div>';
     }
   }
