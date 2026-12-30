@@ -198,7 +198,11 @@
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
   @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
-  .wish-row { padding: 16px 0; border-bottom: 1px solid var(--border-2); }
+  .wish-row > summary { list-style: none; cursor: pointer; position: relative; padding-right: 24px; }
+  .wish-row > summary::-webkit-details-marker { display: none; }
+  .wish-row > summary::after { content: "▼"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--muted); }
+  .wish-row[open] > summary::after { content: "▲"; }
+  .wish-row { padding: 13px 0; border-bottom: 1px solid var(--border-2); }
   .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
   .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
   .weather-sect { margin-top: -6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
@@ -1566,6 +1570,29 @@ const WISH_SEED = [
   { id:"ws_guidance46", nameZh:"秘藏神諭 46", name:"Guidance 46", brand:"Amouage", year:"2024", top:["西洋梨","榛果","玫瑰水","苦杏仁","乳香","粉紅胡椒"], middle:["玫瑰","桂花","番紅花","小花茉莉"], base:["檀香","廣藿木","香草","黃葵","龍涎香","岩玫瑰","香附子"], description:"香精版，濃度 46%。" },
   { id:"ws_wind", nameZh:"一城風柔", name:"The Wind She Brings", brand:"Noseway", year:"2026", top:["焚香","竹葉","玉蘭"], middle:["廟埕香灰","粉紅薔薇","茶葉"], base:["檀木","琥珀","檜木","黑松木"], description:"以媽祖與廟宇慶典為靈感。" },
   { id:"ws_formosa", nameZh:"小小多山的國家", name:"Formosa", brand:"Noseway", year:"2026", top:[], middle:["冷杉葉","四季春茶葉","黑松木","肖楠木","檜木"], base:[], description:"台灣山林的木質調，官方只列香材、不分前中後調。" },
+  { id:"ws_hwyl", nameZh:"熾靜", name:"Hwyl", brand:"Aesop", year:"2017", top:["百里香","欖香脂","粉紅胡椒"], middle:["柏樹","麂皮","天竺葵"], base:["岩蘭草","乳香","雪松"], description:"煙燻檜木森林。原名「熾」，現在官網改名熾靜香水，並換成新配方。" },
+  { id:"ws_dzongkha", nameZh:"梵音藏心", name:"Dzongkha", brand:"L'Artisan Parfumeur", year:"2006", top:["牡丹","小豆蔻","荔枝"], middle:["香料","茶","香根草","焚香","雪松"], base:["皮革","鳶尾花","紙莎草"], description:"調香師 Bertrand Duchaufour 的不丹寺廟之香。" },
+  { id:"ws_teatonique", nameZh:"午後伯爵", name:"Tea Tonique", brand:"Miller Harris", year:"2014", top:["佛手柑","檸檬","苦橙葉"], middle:["桃花","紅茶","肉豆蔻"], base:["瑪黛茶","白樺","白麝香"], description:"帶煙燻感的伯爵茶。" },
+  { id:"ws_anori", nameZh:"Anori", name:"Anori", brand:"Le Couvent", year:"2019", top:["小豆蔻"], middle:["木蘭花"], base:["海鹽","雪松"], description:"北極海風般的鹹味木蘭花。" },
+  { id:"ws_mintrose", nameZh:"薄荷玫瑰", name:"Mint Rose", brand:"OrdioLab 原物所", year:"2024", top:["木姜子","粉紅胡椒","乳香","綠薄荷","迷迭香"], middle:["白玫瑰","橙花","羅勒","無花果葉"], base:["紫羅蘭","白麝香","龍涎香"], description:"台灣調香師林哲裕的作品，2025 年 Art and Olfaction Awards 金獎。" },
+  { id:"ws_lightreaches", nameZh:"半夕之間", name:"Where The Light Reaches", brand:"Noseway", year:"2024", top:["焚香","桃心木"], middle:["岩蘭草","肯亞花梨木"], base:["癒創木","綠檀","安息香"], description:"午後線香與煙燻木質。" },
+  { id:"ws_zenwhisper", nameZh:"是聞非煙", name:"Zen Whisper", brand:"Noseway", year:"2025", top:[], middle:["焚香","茴香","伽羅沉香","聖木","花梨木","乳香"], base:[], description:"點燃沉香與聖木的焚香調，不分前中後調。" },
+  { id:"ws_angelsshare", nameZh:"天使之享", name:"Angels' Share", brand:"Kilian", year:"2020", top:["干邑白蘭地"], middle:["肉桂","東加豆","橡木"], base:["果仁糖","香草","檀香"], description:"干邑酒窖的酒香美食調。" },
+  { id:"ws_sacredwood", nameZh:"聖木", name:"Sacred Wood", brand:"Kilian", year:"2014", top:["黃葵","胡蘿蔔籽","粉紅胡椒"], middle:["檀香","牛奶","阿米香樹","欖香脂","古巴香脂"], base:["雪松","焚香","沒藥","琥珀"], description:"奶感檀香。" },
+  { id:"ws_straighttoheaven", nameZh:"直達天堂", name:"Straight to Heaven, white cristal", brand:"Kilian", year:"2007", top:["蘭姆酒","肉豆蔻","乾果"], middle:["茉莉","雪松","玫瑰木"], base:["廣藿香","香草","麝香","琥珀"], description:"蘭姆酒與乾燥木質。" },
+  { id:"ws_yulong", nameZh:"香格里拉茶園", name:"Thé Yulong", brand:"Armani Privé", year:"2020", top:["青柑橘","青檸","苦橙葉"], middle:["綠茶","紅茶","橙花"], base:["黃葵"], description:"雲南玉龍山的綠茶與煙燻紅茶。" },
+  { id:"ws_decision", nameZh:"Decision", name:"Decision", brand:"Amouage", year:"2025", top:["粉紅胡椒","佛手柑","小豆蔻"], middle:["乳香","杜松","沒藥"], base:["廣藿香","雪松","香草"], description:"以雷擊後仍屹立的杜松樹為靈感。" },
+  { id:"ws_reflection", nameZh:"鏡中倒影 女香", name:"Reflection Woman", brand:"Amouage", year:"2007", top:["紫羅蘭","小蒼蘭","綠葉"], middle:["茉莉","依蘭","木蘭花"], base:["檀香","麝香","琥珀","雪松"], description:"水潤的白花木質調。" },
+  { id:"ws_explorer", nameZh:"探尋旅者", name:"Explorer", brand:"Montblanc", year:"2019", top:["佛手柑","粉紅胡椒","快樂鼠尾草"], middle:["皮革","香根草"], base:["廣藿香","可可","廣藿木","降龍涎香醚"], description:"木質皮革調。" },
+  { id:"ws_imagination", nameZh:"Imagination", name:"Imagination", brand:"Louis Vuitton", year:"2021", top:["香櫞","佛手柑","柳橙"], middle:["橙花","薑","肉桂"], base:["紅茶","降龍涎香醚","乳香","癒創木"], description:"清爽的柑橘紅茶。" },
+  { id:"ws_boldblend", nameZh:"非凡薄荷", name:"Bold Blend", brand:"Penhaligon's", year:"2026", top:["薄荷","黑胡椒"], middle:["紫羅蘭葉","快樂鼠尾草"], base:["聖木","柏樹","莎草"], description:"Potions & Remedies 系列，薄荷配煙燻聖木。" },
+  { id:"ws_malvs", nameZh:"Malvs", name:"Malvs", brand:"Nobile 1942", year:"2018", top:["蘋果","乳香","粉紅胡椒"], middle:["焚香","雪松","沒藥","琥珀"], base:["癒創木","香根草","麝香","香草","檀香"], description:"蘋果與教堂焚香。" },
+  { id:"ws_eaudhiver", nameZh:"冬之水", name:"L'Eau d'Hiver", brand:"Frederic Malle", year:"2003", top:["佛手柑"], middle:["鳶尾花","山楂","天芥菜"], base:["麝香","蜂蜜"], description:"調香師 Jean-Claude Ellena，輕柔的粉感。" },
+  { id:"ws_rosetonnerre", nameZh:"夜色玫瑰", name:"Rose Tonnerre", brand:"Frederic Malle", year:"2003", top:["玫瑰","蜂蜜","葡萄酒渣"], middle:["土耳其玫瑰","松露","天竺葵"], base:["香根草","廣藿香","雪松","海狸香"], description:"舊名一輪玫瑰（Une Rose），帶泥土與酒感的紅玫瑰。" },
+  { id:"ws_cellophane", nameZh:"八月夜桂花", name:"Nuit de Cellophane", brand:"Serge Lutens", year:"2009", top:[], middle:["桂花","茉莉","百合","橘子","康乃馨","蜂蜜","杏仁","麝香"], base:[], description:"又名玻璃紙之夜，清甜桂花，不分前中後調。" },
+  { id:"ws_babel", nameZh:"Biblioteca de Babel", name:"Biblioteca de Babel", brand:"Fueguia 1833", year:"2010", top:["智利雪松"], middle:["卡布瑞瓦木"], base:["肉桂"], description:"以波赫士的《巴別圖書館》為靈感，舊書與木書架。" },
+  { id:"ws_midnightespresso", nameZh:"Midnight Espresso", name:"Midnight Espresso", brand:"Kilian", year:"2026", top:["咖啡","蘭姆酒"], middle:["巧克力","榛果"], base:["香草","安息香"], description:"濃縮咖啡馬丁尼。" },
+  { id:"ws_odyssey", nameZh:"The Odyssey", name:"The Odyssey", brand:"MITH", year:"2024", top:["佛手柑","檸檬","小豆蔻"], middle:["薑","茉莉","白松香"], base:["雪松","檀香","麝香"], description:"柑橘辛香轉奶感檀香。" },
 ];
 const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); return !!x && x === String(b || "").trim().toLowerCase(); };
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
@@ -1881,11 +1908,11 @@ function render() {
   // ── 心願單分頁 ──
   const wishRows = ST.wishes.map((w) => {
     const orig = w.name && w.name !== w.nameZh ? '<span class="rl-orig">' + esc(w.name) + '</span>' : "";
-    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div>' +
+    return '<details class="wish-row"><summary><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div></summary>' +
       (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + pyramidHTML(w.notes, true) +
-      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
+      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></details>';
   }).join("");
-  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
+  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。點名稱看香調，按「買到了」就移到我的收藏。</div>' +
     (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
     '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
     (wishRows || '<div class="hint">心願單是空的。</div>') + '</div>';
