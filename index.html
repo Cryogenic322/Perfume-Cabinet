@@ -1513,7 +1513,9 @@ function runFilter() {
   // 排序：季節適配度 → 香調／心情／場合命中數 → 搜尋命中香調數 → 名稱。列出全部符合的款，不設上限。
   list.sort((a, b) => ((b.seasonFit || 0) - (a.seasonFit || 0)) || (b.tagFit - a.tagFit) || (b.score - a.score) || (b.noteHits - a.noteHits) ||
     String(a.perfume.nameZh || "").localeCompare(String(b.perfume.nameZh || ""), "zh-Hant"));
-  ST.filterResult = { list, picks: drawPicks(list, null), hasAnyCondition, hasScoring, avoidActive: avoidList.length > 0 };
+  // 搜尋欄有打字：她在找東西，全部列出；只挑條件：隨機抽三款
+  const isSearch = terms.length > 0;
+  ST.filterResult = { list, isSearch, picks: isSearch ? list.slice() : drawPicks(list, null), hasAnyCondition, hasScoring, avoidActive: avoidList.length > 0 };
   render();
 }
 // 從符合的款裡隨機挑 3 款：排越前面（越適合）的權重越高，但後面的也抽得到。
@@ -1535,7 +1537,7 @@ function drawPicks(list, prev) {
   return out.sort((a, b) => a.i - b.i).map((x) => x.r);
 }
 function rerollPicks() {
-  const fr = ST.filterResult; if (!fr || fr.list.length <= PICK_N) return;
+  const fr = ST.filterResult; if (!fr || fr.isSearch || fr.list.length <= PICK_N) return;
   fr.picks = drawPicks(fr.list, fr.picks);
   syncFilterInputs(); render();
 }
@@ -1703,8 +1705,8 @@ function render() {
         const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
         return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' + why + pyramidHTML(p.notes, true) + '</div></div>';
       }).join("");
-      const more = fr.list.length > PICK_N;
-      resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring ? ' 為你推薦' : ' 搜尋結果') + '</span></div>' + rows +
+      const more = !fr.isSearch && fr.list.length > PICK_N;
+      resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring && !fr.isSearch ? ' 為你推薦' : ' 搜尋結果') + '</span></div>' + rows +
         (more ? '<div class="reroll-row"><button class="reroll-btn" id="reroll">↻ 重抽</button></div>' : '') + '</div>';
     }
   }
@@ -1715,7 +1717,7 @@ function render() {
   else if (W && W.weights) weatherHTML = '<button class="fchip on weather-btn" id="weather-btn" title="重新讀取">☀ ' + W.temp + '°C（體感 ' + W.feel + '°C）・濕度 ' + W.humid + '%・' + W.label + '</button>' +
     '<button class="weather-x" id="weather-off" aria-label="取消天氣條件">×</button>';
   const filterBody =
-    '<div class="filter-sect"><input class="input" id="search-text" value="' + esc(ST.searchText) + '" placeholder="🔍 名稱、品牌或想要的氣味，多個用、或空格分隔"></div>' +
+    '<div class="filter-sect"><input class="input" id="search-text" value="' + esc(ST.searchText) + '" placeholder="🔍 名稱、品牌或氣味"></div>' +
     '<div class="filter-sect"><div class="f-sect-title">' + FACETS.season.title + '</div><div class="fchip-row">' + facetChips("season") + '</div></div>' +
     '<div class="filter-sect weather-sect">' + weatherHTML + '</div>' +
     '<div class="filter-sect"><div class="f-sect-title">' + FACETS.family.title + '</div><div class="fchip-row">' + facetChips("family") + '</div></div>' +
@@ -1725,7 +1727,7 @@ function render() {
     '<div class="filter-btns"><button class="save-btn" id="run-filter" style="flex:1">推薦給我</button><button class="reset-btn" id="reset-filter">清除</button></div>' +
     resultHTML;
   const filterPanel =
-    '<div class="narrow panel"><div class="w-title">今天該擦哪一瓶？</div><div class="w-sub">搜尋或挑選季節、香調、心情、場合，按「推薦給我」，從符合的款裡隨機抽三款，越適合的越容易抽到，不滿意可以重抽。季節依每款的四季適配度判斷。</div>' + filterBody + '</div>';
+    '<div class="narrow panel"><div class="w-title">今天該擦哪一瓶？</div><div class="w-sub">挑選季節、香調、心情、場合，按「推薦給我」，從符合的款裡隨機抽三款，越適合的越容易抽到，不滿意可以重抽。用搜尋欄找名稱、品牌或氣味時，會列出所有符合的款，多個關鍵字用頓號或空格分隔。季節依每款的四季適配度判斷。</div>' + filterBody + '</div>';
 
   // ── 塔羅分頁 ──
   let tarotPanel = "";
