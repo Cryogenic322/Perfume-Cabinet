@@ -198,6 +198,8 @@
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
   @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
+  .wish-group { margin-top: 24px; }
+  .wish-group .brand-head { margin-bottom: 0; }
   .wish-row { padding: 13px 0; border-bottom: 1px solid var(--border-2); }
   .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
   .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
@@ -1679,6 +1681,8 @@ async function saveForm() {
     if (ST.editingId) {
       const existing = ST.collection.find((c) => c.id === ST.editingId) || {};
       const updated = Object.assign({}, existing, base);
+      // 香水庫灌入的款被她編輯過：記下原本對應的香水庫名稱，之後開啟時不再用香水庫資料蓋掉她的修改
+      if (/^(seed|lib_)/.test(String(existing.id)) && !existing.edited) { updated.edited = true; updated.libZh = existing.nameZh || ""; updated.libName = existing.name || ""; }
       await store.put(updated);
       ST.collection = ST.collection.map((x) => x.id === ST.editingId ? updated : x);
     } else {
@@ -1911,12 +1915,16 @@ function render() {
   }
 
   // ── 心願單分頁 ──
-  const wishRows = ST.wishes.map((w) => {
+  const wishRow = (w) => {
     const orig = w.name && w.name !== w.nameZh ? '<span class="rl-orig">' + esc(w.name) + '</span>' : "";
-    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div>' +
+    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div>' + (w.year ? '<div class="rl-brand">' + esc(w.year) + '</div>' : '') +
       (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + wishNotesHTML(w.notes) +
       '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
-  }).join("");
+  };
+  const wishGroups = {};
+  ST.wishes.forEach((w) => { const b = String(w.brand || "").trim() || "未分類"; (wishGroups[b] = wishGroups[b] || []).push(w); });
+  const wishRows = Object.keys(wishGroups).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
+    '<div class="wish-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + wishGroups[b].length + '</span><span class="brand-line"></span></div>' + wishGroups[b].map(wishRow).join("") + '</div>').join("");
   const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
     (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
     '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
@@ -2029,7 +2037,7 @@ function bind() {
   // 1) 自動灌入的項目（seed 開頭）同步成香水庫最新資料
   const fromLib = (o) => /^(seed|lib_)/.test(String(o.id));   // 香水庫灌入的項目（seed、lib_ 開頭）；p_ 開頭才是手動新增
   for (const it of items) {
-    if (!fromLib(it)) continue;
+    if (!fromLib(it) || it.edited) continue;
     const lib = LIBRARY.find((p) => keyOf(p) === keyOf(it)) ||
                 LIBRARY.find((p) => p.name && it.name && p.name === it.name);
     if (lib) {
@@ -2043,7 +2051,7 @@ function bind() {
   }
 
   // 2) 去重：同一款只留一份（手動項目優先，其次有標記最愛的）
-  const score = (o) => (fromLib(o) ? 0 : 2) + (o.favorite ? 1 : 0);
+  const score = (o) => (fromLib(o) && !o.edited ? 0 : 2) + (o.favorite ? 1 : 0);
   const best = {};
   for (const it of items) {
     const k = keyOf(it);
@@ -2070,6 +2078,8 @@ function bind() {
   for (const p of LIBRARY) {
     const k = keyOf(p);
     if (!k || have[k] || deleted[k]) continue;
+    // 她改過名字的款、或自己按「買到了」的款，已經代表這一款，不要再補一份
+    if (keep.some((x) => (x.edited && ((x.libZh && x.libZh === k) || (x.libName && x.libName === p.name))) || (!fromLib(x) && sameText(x.name, p.name) && sameText(x.brand, p.brand)))) continue;
     const item = { id: "lib_" + k, savedAt: now - (ti++), name: p.name || "", nameZh: p.nameZh || p.name, brand: p.brand, year: p.year, notes: { top: p.top || [], middle: p.middle || [], base: p.base || [] }, description: p.description || "" };
     keep.push(item); have[k] = true;
   }
