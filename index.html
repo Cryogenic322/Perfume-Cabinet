@@ -900,7 +900,7 @@ const SLEEP_PROFILE = {
   "公牛":0.1,
 };
 // 使用者試過、不喜歡的款（中文名）：留在收藏裡，但不會被推薦或抽成幸運香水；用搜尋仍找得到。
-const DISLIKED_ZH = new Set(["柏林少女","荒蕪果實"]);
+const DISLIKED_ZH = new Set(["柏林少女","荒蕪果實","甦醒森林","柑橘綠茶"]);
 const isDisliked = (p) => DISLIKED_ZH.has(String(p.nameZh || "").trim());
 const SLEEP_MIN = 0.7;   // 達到這個分數才列入「睡前・侍寢」
 
