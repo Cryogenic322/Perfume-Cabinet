@@ -198,10 +198,14 @@
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
   @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
-  .wish-group { margin-top: 24px; }
-  .wish-group .brand-head { margin-bottom: 0; }
+  .wish-group { border-bottom: 1px solid var(--border-2); }
+  .wish-toggle { display: block; width: 100%; padding: 13px 0; background: none; border: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .wish-toggle .brand-head { margin: 0; }
+  .wish-toggle .col-arrow { flex: none; }
+  .wish-names { display: block; margin-top: 4px; font-size: 13px; line-height: 1.6; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wish-bar { display: flex; justify-content: flex-end; margin-top: 12px; }
   .wish-row { padding: 13px 0; border-bottom: 1px solid var(--border-2); }
-  .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .wish-row:last-child { border-bottom: none; padding-bottom: 18px; }
   .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
   .weather-sect { margin-top: -6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .weather-line { font-size: 12px; color: var(--muted); }
@@ -650,7 +654,7 @@ const ST = {
   collectionCollapsed: true,
   collectionBrand: null,
   deletedKeys: [],
-  wishes: [], wishGone: [], wishNote: "",   // 心願單
+  wishes: [], wishGone: [], wishNote: "", wishOpen: {},   // 心願單
   formTarget: "collection",                 // 表單存到 "collection" | "wish"
   theme: "light",
   tab: "filter",          // "filter" | "tarot" | "wish"
@@ -1631,6 +1635,7 @@ const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); ret
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
 async function saveWishes() { await store.put({ id: "wishlist", savedAt: 0, _marker: true, value: ST.wishes, gone: ST.wishGone }); }
 // 補上 WISH_SEED，並移除已經在收藏裡的款；有變動回傳 true
+function wishBrand(w) { return String(w.brand || "").trim() || "未分類"; }
 function syncWishes() {
   let changed = false;
   for (const w of WISH_SEED) {
@@ -1710,7 +1715,7 @@ async function saveForm() {
     ST.wishes = ST.editingId ? before.map((w) => w.id === ST.editingId ? Object.assign({}, w, base) : w)
       : [Object.assign({ id: "w_" + Date.now(), savedAt: Date.now() }, base)].concat(before);
     try { await saveWishes(); } catch (e) { ST.wishes = before; ST.formError = "儲存失敗，請再試一次。"; render(); return; }
-    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishNote = ""; render(); return;
+    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishNote = ""; ST.wishOpen[wishBrand(base)] = true; render(); return;
   }
   try {
     if (ST.editingId) {
@@ -1962,13 +1967,16 @@ function render() {
       '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
   };
   const wishGroups = {};
-  ST.wishes.forEach((w) => { const b = String(w.brand || "").trim() || "未分類"; (wishGroups[b] = wishGroups[b] || []).push(w); });
-  const wishRows = Object.keys(wishGroups).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
-    '<div class="wish-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + wishGroups[b].length + '</span><span class="brand-line"></span></div>' + wishGroups[b].map(wishRow).join("") + '</div>').join("");
+  ST.wishes.forEach((w) => { const b = wishBrand(w); (wishGroups[b] = wishGroups[b] || []).push(w); });
+  // 依品牌折疊，每次打開 App 都從收起開始；收起時仍列出香水名字
+  const wishBrands = Object.keys(wishGroups), wishAllOpen = wishBrands.length > 0 && wishBrands.every((b) => ST.wishOpen[b]);
+  const wishRows = wishBrands.slice().sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
+    '<div class="wish-group"><button class="wish-toggle" data-wtoggle="' + esc(b) + '" aria-expanded="' + !!ST.wishOpen[b] + '"><span class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + wishGroups[b].length + '</span><span class="brand-line"></span><span class="col-arrow">' + (ST.wishOpen[b] ? '收起 ▲' : '展開 ▼') + '</span></span>' +
+    (ST.wishOpen[b] ? '' : '<span class="wish-names">' + wishGroups[b].map((w) => esc(w.nameZh)).join("、") + '</span>') + '</button>' + (ST.wishOpen[b] ? wishGroups[b].map(wishRow).join("") : '') + '</div>').join("");
   const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
     (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
     '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
-    (wishRows || '<div class="hint">心願單是空的。</div>') + '</div>';
+    (wishRows ? '<div class="wish-bar"><button class="lucky-btn" id="wish-all">' + (wishAllOpen ? '全部收起' : '全部展開') + '</button></div>' + wishRows : '<div class="hint">心願單是空的。</div>') + '</div>';
 
   const tabNav =
     '<div class="narrow tab-nav">' +
@@ -2010,6 +2018,12 @@ function bind() {
     render();
   });
   const wa = document.getElementById("wish-add"); if (wa) wa.onclick = () => openWishForm(null);
+  document.querySelectorAll("[data-wtoggle]").forEach((b) => b.onclick = () => { const k = b.getAttribute("data-wtoggle"); ST.wishOpen[k] = !ST.wishOpen[k]; render(); });
+  const wall = document.getElementById("wish-all"); if (wall) wall.onclick = () => {
+    const open = wall.textContent === "全部展開"; ST.wishOpen = {};
+    if (open) ST.wishes.forEach((w) => { ST.wishOpen[wishBrand(w)] = true; });
+    render();
+  };
   document.querySelectorAll("[data-wbuy]").forEach((b) => b.onclick = () => buyWish(b.getAttribute("data-wbuy")));
   document.querySelectorAll("[data-wedit]").forEach((b) => b.onclick = () => { const w = ST.wishes.find((x) => x.id === b.getAttribute("data-wedit")); if (w) openWishForm(w); });
   document.querySelectorAll("[data-wdel]").forEach((b) => b.onclick = () => { ST.wishNote = ""; removeWish(b.getAttribute("data-wdel")); });
