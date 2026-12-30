@@ -1572,7 +1572,7 @@ const WISH_SEED = [
   { id:"ws_hwyl", nameZh:"熾靜", name:"Hwyl", brand:"Aesop", year:"2017", top:["百里香","欖香脂","粉紅胡椒"], middle:["柏樹","麂皮","天竺葵"], base:["岩蘭草","乳香","雪松"], description:"煙燻檜木森林。原名「熾」，現在官網改名熾靜香水，並換成新配方。" },
   { id:"ws_dzongkha", nameZh:"梵音藏心", name:"Dzongkha", brand:"L'Artisan Parfumeur", year:"2006", top:["牡丹","小豆蔻","荔枝"], middle:["香料","茶","香根草","焚香","雪松"], base:["皮革","鳶尾花","紙莎草"], description:"調香師 Bertrand Duchaufour 的不丹寺廟之香。" },
   { id:"ws_teatonique", nameZh:"午後伯爵", name:"Tea Tonique", brand:"Miller Harris", year:"2014", top:["佛手柑","檸檬","苦橙葉"], middle:["桃花","紅茶","肉豆蔻"], base:["瑪黛茶","白樺","白麝香"], description:"帶煙燻感的伯爵茶。" },
-  { id:"ws_anori", nameZh:"Anori", name:"Anori", brand:"Le Couvent", year:"2019", top:["小豆蔻"], middle:["木蘭花"], base:["海鹽","雪松"], description:"北極海風般的鹹味木蘭花。" },
+  { id:"ws_anori", nameZh:"霜海樹", oldZh:"Anori", name:"Anori", brand:"Le Couvent", year:"2019", top:["小豆蔻"], middle:["木蘭花"], base:["海鹽","雪松"], description:"北極海風般的鹹味木蘭花。" },
   { id:"ws_mintrose", nameZh:"薄荷玫瑰", name:"Mint Rose", brand:"OrdioLab 原物所", year:"2024", top:["木姜子","粉紅胡椒","乳香","綠薄荷","迷迭香"], middle:["白玫瑰","橙花","羅勒","無花果葉"], base:["紫羅蘭","白麝香","龍涎香"], description:"台灣調香師林哲裕的作品，2025 年 Art and Olfaction Awards 金獎。" },
   { id:"ws_lightreaches", nameZh:"半夕之間", name:"Where The Light Reaches", brand:"Noseway", year:"2024", top:["焚香","桃心木"], middle:["岩蘭草","肯亞花梨木"], base:["癒創木","綠檀","安息香"], description:"午後線香與煙燻木質。" },
   { id:"ws_zenwhisper", nameZh:"是聞非煙", name:"Zen Whisper", brand:"Noseway", year:"2025", top:[], middle:["焚香","茴香","伽羅沉香","聖木","花梨木","乳香"], base:[], description:"點燃沉香與聖木的焚香調，不分前中後調。" },
@@ -1613,6 +1613,19 @@ const WISH_SEED = [
   { id:"ws_eclat", nameZh:"光韻", name:"Éclat d'Arpège", brand:"Lanvin", year:"", top:["檸檬葉","紫丁香"], middle:["紫藤","綠茶","桃花","牡丹","桂花"], base:["雪松","麝香","琥珀"], description:"清新的花果香。" },
   { id:"ws_potionsset", nameZh:"魔藥系列香氛探索禮盒", name:"Potions & Remedies Discovery Set", brand:"Penhaligon's", year:"2026", top:[], middle:[], base:[], contains:["引擎之聲","幸福之吻","愛之魔藥","靜謐之香","勇氣之水","非凡薄荷"], description:"六款試管，各 2ml。" },
   { id:"ws_lutensset", nameZh:"珍藏版小香水禮盒", name:"Serge Lutens Miniature Set", brand:"Serge Lutens", year:"", top:[], middle:[], base:[], contains:["柏林少女","孤女","八月夜桂花","琥珀君王"], description:"四款沾式小香，各 5ml。" },
+  { id:"ws_domrosa", nameZh:"粉色之檳", name:"Dom Rosa", brand:"Les Liquides Imaginaires", year:"2013", top:["香檳","葡萄柚","西洋梨"], middle:["大馬士革玫瑰","丁香","焚香"], base:["雪松","香根草","癒創木"], description:"粉紅香檳與煙燻玫瑰。" },
+  { id:"ws_daisenin", nameZh:"京都花憶", name:"Mémoire de Daisen In", brand:"Ella K", year:"2019", top:["金桔","佛手柑","肉豆蔻"], middle:["白玫瑰","牡丹","麝香"], base:["龍涎香醚","楓木"], description:"以京都枯山水庭園為靈感的清透玫瑰。" },
+  { id:"ws_apollo11", nameZh:"登陸月球 我只想抽根菸", name:"Apollo 11", brand:"Eau de ParFang", year:"", top:["苦橙葉","樺木焦油"], middle:["沒藥","桂花","日本花柏"], base:["雪松","菸草","薰衣草","白松香"], description:"焦油與菸草的煙燻木質調。" },
+  { id:"ws_herald", nameZh:"淨魂神使", name:"Herald of Pure Souls", brand:"Impression Note 印象筆記", year:"", top:["焚香","百合","茉莉"], middle:["檀木灰燼","鳶尾花","雞蛋花"], base:["乳香","沒藥","白麝香"], description:"儀式結束後的焚香與灰燼，冷而乾淨。" },
+  { id:"ws_hagoromo", nameZh:"羽衣", name:"Hagoromo", brand:"H.A.G.O.ROMO LAB.", year:"", top:["柑橘","檸檬","橙花油","薰衣草"], middle:["茉莉","天竺葵","蝦夷松","木蘭花"], base:["依蘭","花梨木","檀香"], description:"明亮的柑橘與花香，尾韻微酸帶澀。" },
+  { id:"ws_aftersex", nameZh:"事後菸草", name:"1306 Aftersex", brand:"Klower Pandor", year:"2022", top:["海藻","浮木","芹菜籽"], middle:["杜松","薰衣草","檸檬"], base:["乳香","焚香","橡木"], description:"淡淡的皮革菸草感。" },
+  { id:"ws_champagnerose", nameZh:"香檳玫瑰", name:"Champagne Rose", brand:"OrdioLab 原物所", year:"2026", top:["香檳","葡萄","百香果"], middle:["白玫瑰","蜂蜜","紫羅蘭"], base:["覆盆子","白麝香","橡木苔"], description:"氣泡感的甜果香玫瑰。" },
+  { id:"ws_gyokuro", nameZh:"宇治玉露", name:"Gyokuro Delight", brand:"When And Where 何時何地", year:"", top:[], middle:["紫羅蘭葉","鳶尾花","桂花","含羞草","玉露茶","麝香"], base:[], description:"清晨露水般的淡雅花茶香，官方不分前中後調。" },
+  { id:"ws_daiker", nameZh:"雲嶺杉息", name:"雲嶺杉息", brand:"DAIKER", year:"", top:["佛手柑","檸檬","紅橘"], middle:["琥珀","檀香","薰衣草"], base:["茉莉","香根草","麝香"], description:"山林清晨的清爽木質調。" },
+  { id:"ws_unicorn", nameZh:"獨角獸的花茶愜意", name:"A Unicorn's Floral Tea Serenity", brand:"Purr...", year:"", top:["白玫瑰","野薑花"], middle:["野薑花","茶葉","茉莉"], base:["雪松","白麝香","野薑花"], description:"清涼微甜的野薑花茶。" },
+  { id:"ws_muscgrenat", nameZh:"紅榴薔薇", name:"Musc Grenat", brand:"Narciso Rodriguez", year:"2026", top:["紅石榴","柑橘","粉紅胡椒"], middle:["千葉玫瑰","番紅花"], base:["皮革","東加豆","雪松","廣藿香"], description:"高級訂製麝香系列，酸甜石榴轉皮革麝香。" },
+  { id:"ws_beforeitcoolsset", nameZh:"一盞未涼旅香禮盒", name:"Before It Cools Travel Set", brand:"Noseway", year:"", top:[], middle:[], base:[], contains:["春芽入喉時","紅爐點雪","慢煮茶"], description:"三支茶香，各 10ml。" },
+  { id:"ws_woodsunspokenset", nameZh:"木自深旅香禮盒", name:"Woods Unspoken Travel Set", brand:"Noseway", year:"", top:[], middle:[], base:[], contains:["半夕之間","是聞非煙","寂燼同焚"], description:"三支木質焚香，各 10ml。" },
 ];
 const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); return !!x && x === String(b || "").trim().toLowerCase(); };
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
