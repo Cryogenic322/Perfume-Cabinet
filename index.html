@@ -899,6 +899,9 @@ const SLEEP_PROFILE = {
   "租賃心臟":0.2, "過度換氣":0.2, "雪盲症":0.2, "妄聽症":0.2, "失語症":0.2,
   "公牛":0.1,
 };
+// 使用者試過、不喜歡的款（中文名）：留在收藏裡，但不會被推薦或抽成幸運香水；用搜尋仍找得到。
+const DISLIKED_ZH = new Set(["柏林少女","荒蕪果實"]);
+const isDisliked = (p) => DISLIKED_ZH.has(String(p.nameZh || "").trim());
 const SLEEP_MIN = 0.7;   // 達到這個分數才列入「睡前・侍寢」
 
 // 不在上表的款（之後新增的香水）依香調自動推估
@@ -1277,7 +1280,9 @@ function seededRand(seedStr) {
 function perfumeForElement(element, seedStr) {
   if (!ST.collection.length) return null;
   const si = SEASON_INDEX[currentSeasonKey()];
-  const scored = ST.collection.map((p) => {
+  const liked = ST.collection.filter((p) => !isDisliked(p));
+  const pool = liked.length ? liked : ST.collection;
+  const scored = pool.map((p) => {
     const v = seasonVector(p);
     const fit = v ? v[si] : 0.5;
     return { p, aff: elementAffinity(p, element), fit };
@@ -1295,7 +1300,7 @@ function perfumeForElement(element, seedStr) {
   return pickFrom(scored.filter((x) => x.aff >= 2 && x.fit >= SEASON_MIN).map((x) => ({ p: x.p, w: x.aff * x.fit })))
     || pickFrom(scored.filter((x) => x.aff >= 1 && x.fit >= 0.4).map((x) => ({ p: x.p, w: x.aff * x.fit })))
     || pickFrom(scored.filter((x) => x.fit >= SEASON_MIN).map((x) => ({ p: x.p, w: x.fit })))
-    || seededPick(ST.collection, seedStr);
+    || seededPick(pool, seedStr);
 }
 
 async function drawTarot(force) {
@@ -1443,6 +1448,8 @@ function runFilter() {
         if (notesLc.indexOf(t) >= 0) { noteHits++; reasons.push(t); }
       }
     }
+    // 她不喜歡的款不主動推薦，指名搜尋時才列出
+    else if (isDisliked(p)) excluded = true;
     // 想避開的氣味
     if (!excluded) for (const av of avoidList) { if (av && all.indexOf(av) >= 0) { excluded = true; break; } }
     // 季節：看這款的四季適配度，選多季時每一季都要達標
