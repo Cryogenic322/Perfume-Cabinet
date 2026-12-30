@@ -197,6 +197,10 @@
 
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
+  @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
+  .wish-row { padding: 16px 0; border-bottom: 1px solid var(--border-2); }
+  .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
   .weather-sect { margin-top: -6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .weather-line { font-size: 12px; color: var(--muted); }
   .weather-x { border: none; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
@@ -585,7 +589,6 @@ const LIBRARY = [
   { nameZh:"自信無界", name:"BOSS Bottled Beyond", brand:"Hugo Boss", year:"2025", top:["薑"], middle:["皮革"], base:["木質"], description:"清新的薑對比柔軟的皮革，品牌稱為首款薑與皮革的香水。辛香明亮又帶點性感，比一般皮革調好駕馭。調香師 Daphné Bugey、Frank Voelkl、Bruno Jovanovic。", longevity:2, verified:true },
   { nameZh:"Roberto Cavalli 女性淡香精", name:"Roberto Cavalli Eau de Parfum", brand:"Roberto Cavalli", year:"2012", top:["粉紅胡椒"], middle:["非洲橙花"], base:["香草","安息香","零陵香豆"], description:"粉紅胡椒點綴開場，主角是甜潤的橙花，尾調是烘烤零陵香豆與香草的糖漿感。金色豹紋包裝，濃郁性感，適合晚上。調香師 Louise Turner。", longevity:3, verified:true },
   { nameZh:"Chloé 同名女性淡香精", name:"Chloé Eau de Parfum", brand:"Chloé", year:"2008", top:["小蒼蘭","粉色牡丹","荔枝"], middle:["木蘭花","玫瑰","鈴蘭"], base:["雪松","琥珀","蜂蜜"], description:"2008 年推出的經典玫瑰香。牡丹與荔枝帶出清新粉嫩的玫瑰，尾調微微的蜂蜜與琥珀。乾淨有氣質，是很常見的上班玫瑰香。調香師 Michel Almairac、Amandine Clerc-Marie。", longevity:2, verified:true },
-  { nameZh:"柏林少女", name:"La Fille de Berlin", brand:"Serge Lutens", year:"2013", top:["玫瑰","天竺葵"], middle:["玫瑰草"], base:["蜂蜜","苔蘚","廣藿香"], description:"濃烈的紅玫瑰帶著辛辣的胡椒感，品牌形容她是帶刺的玫瑰。尾調廣藿香與苔蘚讓它偏暗、偏有個性，不是甜美型的玫瑰。調香師 Christopher Sheldrake。", longevity:3, verified:true },
   { nameZh:"時尚鉑金", name:"Coach for Men Pure Platinum Parfum", brand:"Coach", year:"2025", top:["薰衣草","蘋果","橘子"], middle:["蘭姆酒","橙花","苔蘚"], base:["降龍涎香醚","雪松","岩玫瑰"], description:"Coach 男香的香精版本。薰衣草與蘋果的清爽開場後，轉成蘭姆酒的溫暖甜感，尾調降龍涎香醚與岩玫瑰，偏琥珀暖調。", longevity:2, verified:true },
   { nameZh:"摯愛男性香精", name:"Devotion pour Homme Parfum", brand:"Dolce & Gabbana", year:"2025", top:["薰衣草","檸檬","黑胡椒"], middle:["咖啡","絲柏"], base:["香草","癒創木","橡木苔"], description:"薰衣草開場，中段是明顯的咖啡香，尾調香草與癒創木，溫暖的木質馥奇調。比淡香精版更濃、更性感。調香師 Olivier Cresp。", longevity:2, verified:true },
   { nameZh:"英雄神話男性香精", name:"Hero Parfum", brand:"Burberry", year:"2024", top:["阿米香樹"], middle:["雪松"], base:["香附子"], description:"英雄神話系列最濃的版本，以三種雪松精油為核心，加上阿米香樹與香附子乾燥、微煙燻的木質感。厚實的木香，秋冬比較合適。", longevity:3, verified:true },
@@ -594,8 +597,10 @@ const LIBRARY = [
 // 已移出收藏的款（2026-11-03 更新）。在這之前存在裝置上的同名項目，開啟時會自動清掉；
 // 之後若你自己再手動新增同名香水，不受影響。
 const RETIRED_AT = 1793801158033;
-const RETIRED_ZH = ["廣藿之匣","盤羊","龍","梵音藏心","肌膚之華","純粹繆思","別樣13","檀香 33","布列塔尼的空氣","北國雪松","熾","熄燈禮拜","阿提密西亞","希臘無花果","無極烏龍","醉心檸香","一生之水（男）","N°5 低調奢華版","金木犀19","像你這樣的人","冥府之路","米拉塞蒂","木蘭詩語","樹果19","赤霞橘光","艾底希思","牧羊少年","月亮女神","公雞","玫瑰追憶","泡泡浴"];
-const RETIRED_EN = ["Empressa","The World According to Arthur","The Inimitable Mr. Penhaligon","Another 13","Santal 33","Hwyl","Cedrus (Atelier des Fleurs)","Miraceti","Pure Musc For Her","Philosykos","Passage d'Enfer","You or Someone Like You","Fleur de Peau","Artemisia","Eidesis","Magnolia Alba","Un Air de Bretagne","Tenebrae 26","Dzongkha","L'Eau d'Issey Pour Homme","Osmanthus 19","Baie 19","Orange Sanguine","Oolang Infini","Cédrat Enivrant","N°5 Eau Première","Luna","Monsieur Beauregard","Mémoire de Roses","Bubble Bath"];
+const RETIRED_ZH = ["廣藿之匣","盤羊","龍","梵音藏心","肌膚之華","純粹繆思","別樣13","檀香 33","布列塔尼的空氣","北國雪松","熾","熄燈禮拜","阿提密西亞","希臘無花果","無極烏龍","醉心檸香","一生之水（男）","N°5 低調奢華版","金木犀19","像你這樣的人","冥府之路","米拉塞蒂","木蘭詩語","樹果19","赤霞橘光","艾底希思","牧羊少年","月亮女神","公雞","玫瑰追憶","泡泡浴","柏林少女"];
+const RETIRED_EN = ["Empressa","The World According to Arthur","The Inimitable Mr. Penhaligon","Another 13","Santal 33","Hwyl","Cedrus (Atelier des Fleurs)","Miraceti","Pure Musc For Her","Philosykos","Passage d'Enfer","You or Someone Like You","Fleur de Peau","Artemisia","Eidesis","Magnolia Alba","Un Air de Bretagne","Tenebrae 26","Dzongkha","L'Eau d'Issey Pour Homme","Osmanthus 19","Baie 19","Orange Sanguine","Oolang Infini","Cédrat Enivrant","N°5 Eau Première","Luna","Monsieur Beauregard","Mémoire de Roses","Bubble Bath","La Fille de Berlin"];
+// 個別移出時間（毫秒）：沒列在這裡的用 RETIRED_AT。新移出的款寫在這裡，不要改 RETIRED_AT，才不會清掉她後來重新買回、手動加入的款。
+const RETIRED_AT_BY = { "柏林少女": 1798616700000, "La Fille de Berlin": 1798616700000 };
 
 // ── 持久儲存：IndexedDB ──────────────────────────────
 const DB_NAME = "perfume-cabinet", STORE = "perfumes";
@@ -643,8 +648,10 @@ const ST = {
   collectionCollapsed: true,
   collectionBrand: null,
   deletedKeys: [],
+  wishes: [], wishGone: [], wishNote: "",   // 心願單
+  formTarget: "collection",                 // 表單存到 "collection" | "wish"
   theme: "light",
-  tab: "filter",          // "filter" | "tarot"
+  tab: "filter",          // "filter" | "tarot" | "wish"
   tarot: null,            // { card, perfume, oracle, flipped }
   tarotLoading: false,
   tarotTopic: "overall",  // 塔羅想看的主題
@@ -667,7 +674,7 @@ const SEASON_PROFILE = {
   "檀道":[0.7,0.37,0.98,0.81],
   "松林遠岸":[0.86,0.65,0.94,0.52], "荒蕪果實":[0.98,0.83,0.41,0.15],
   "藍色男性淡香精":[0.98,0.9,0.93,0.73], "曠野之心淬鍊香精":[0.47,0.18,0.87,0.98], "自信無界":[0.88,0.55,0.98,0.79],
-  "Roberto Cavalli 女性淡香精":[0.47,0.25,0.98,0.9], "Chloé 同名女性淡香精":[0.98,0.64,0.53,0.37], "柏林少女":[0.79,0.34,0.98,0.7],
+  "Roberto Cavalli 女性淡香精":[0.47,0.25,0.98,0.9], "Chloé 同名女性淡香精":[0.98,0.64,0.53,0.37],
   "時尚鉑金":[0.78,0.36,0.97,0.93], "摯愛男性香精":[0.8,0.3,0.98,0.9], "英雄神話男性香精":[0.48,0.18,0.91,0.98],
   "公鹿":[0.5,0.2,0.9,0.9], "狐狸":[0.99,0.71,0.79,0.52], "獵犬":[0.7,0.2,0.9,0.7],
   "羚羊":[0.24,0.07,0.6,0.98], "公牛":[0.13,0.05,0.72,0.99], "犀牛":[0.5,0.35,0.9,0.9],
@@ -764,7 +771,7 @@ const TAG_PROFILE = {
   "自信無界":[1,0,2,2,1,2,2,0,1,0],
   "Roberto Cavalli 女性淡香精":[0,0,3,3,0,0,3,1,1,0],
   "Chloé 同名女性淡香精":[1,0,0,0,3,3,2,1,1,1],
-  "柏林少女":[0,0,1,2,1,0,2,0,2,0],
+ 
   "時尚鉑金":[0,0,3,2,0,1,2,1,0,0],
   "摯愛男性香精":[0,1,3,2,0,1,2,2,0,0],
   "英雄神話男性香精":[0,1,2,1,2,2,1,0,2,0],
@@ -829,7 +836,7 @@ function tagProfile(p) {
 const CONC_PROFILE = {
   "檀道": "淡香精",
   "松林遠岸": "香精", "荒蕪果實": "淡香精",
-  "藍色男性淡香精": "淡香精", "曠野之心淬鍊香精": "香精", "自信無界": "淡香精", "Roberto Cavalli 女性淡香精": "淡香精", "Chloé 同名女性淡香精": "淡香精", "柏林少女": "淡香精", "時尚鉑金": "香精", "摯愛男性香精": "香精", "英雄神話男性香精": "香精",
+  "藍色男性淡香精": "淡香精", "曠野之心淬鍊香精": "香精", "自信無界": "淡香精", "Roberto Cavalli 女性淡香精": "淡香精", "Chloé 同名女性淡香精": "淡香精", "時尚鉑金": "香精", "摯愛男性香精": "香精", "英雄神話男性香精": "香精",
   "公鹿": "淡香精", "狐狸": "淡香精", "獵犬": "淡香精", "羚羊": "淡香精", "公牛": "淡香精", "犀牛": "淡香精", "英國梨與小蒼蘭": "古龍水", "Pure": "淡香精", "Savon": "淡香精", "島嶼青蕨": "淡香精", "高山包種": "織品噴霧", "凍頂烏龍": "織品噴霧", "冥府之路彼岸花": "淡香精", "租賃心臟": "淡香精", "過度換氣": "淡香精", "未付思緒": "淡香精", "雪盲症": "淡香精", "妄聽症": "淡香精", "失語症": "淡香精", "狂戀苦艾": "淡香精", "一生之鹽": "淡香水", "柑橘綠茶": "淡香精", "001 男性淡香精": "淡香精", "奇蹟天光": "淡香水", "鈴蘭": "淡香精", "SALT & WAVES 身體噴霧": "身體噴霧", "白茶": "淡香精", "No.39 Robe White": "淡香精", "晶豔": "淡香水", "玫瑰金漾 綻放喜悅": "淡香精", "Miss Dior 香氛": "淡香精", "Mystery for Him": "淡香精", "Green Sandalwood": "淡香精", "茶之外": "淡香精", "淘氣大野狼": "淡香水", "黑澤": "淡香水", "黑澤運動版": "淡香水", "黑胡桃木": "淡香水", "紳藍時尚": "淡香水", "慵懶早晨": "淡香水", "傾城之魅運動": "淡香水", "甦醒森林": "古龍水", "壁爐火光": "淡香水", "北國雪松精粹": "淡香精", "Club de Nuit Sillage": "淡香精", "玫瑰之水": "淡香水", "重構本我": "淡香精", "書寫願景": "織品噴霧", "粽葉金桔": "織品噴霧", "貓咪頭頂的氣味": "織品噴霧"
 };
 function concOf(p) {
@@ -887,7 +894,7 @@ const SLEEP_PROFILE = {
   "檀道":0.7,
   "荒蕪果實":0.5, "松林遠岸":0.3,
   "藍色男性淡香精":0.5, "Roberto Cavalli 女性淡香精":0.5, "Chloé 同名女性淡香精":0.5, "時尚鉑金":0.5, "摯愛男性香精":0.5, "英雄神話男性香精":0.5,
-  "柏林少女":0.3, "曠野之心淬鍊香精":0.3, "自信無界":0.3,
+  "曠野之心淬鍊香精":0.3, "自信無界":0.3,
   "慵懶早晨":0.9, "冥府之路彼岸花":0.9,
   "高山包種":0.8, "Savon":0.8, "No.39 Robe White":0.8, "茶之外":0.8,
   "公鹿":0.7, "Pure":0.7, "未付思緒":0.7, "壁爐火光":0.7, "凍頂烏龍":0.7, "Miss Dior 香氛":0.7, "淘氣大野狼":0.7, "狂戀苦艾":0.7, "島嶼青蕨":0.7, "001 男性淡香精":0.7, "白茶":0.7, "北釋洋流":0.7, "黑澤":0.7,
@@ -900,7 +907,7 @@ const SLEEP_PROFILE = {
   "公牛":0.1,
 };
 // 使用者試過、不喜歡的款（中文名）：留在收藏裡，但不會被推薦或抽成幸運香水；用搜尋仍找得到。
-const DISLIKED_ZH = new Set(["柏林少女","荒蕪果實","甦醒森林","柑橘綠茶"]);
+const DISLIKED_ZH = new Set(["荒蕪果實","甦醒森林","柑橘綠茶"]);
 const isDisliked = (p) => DISLIKED_ZH.has(String(p.nameZh || "").trim());
 const SLEEP_MIN = 0.7;   // 達到這個分數才列入「睡前・侍寢」
 
@@ -1550,8 +1557,58 @@ async function toggleFavorite(id) {
   render();
 }
 
-function openAddForm() { ST.form = emptyForm(); ST.editingId = null; ST.formError = null; ST.showForm = true; render(); }
+// ── 心願單 ────────────────────────────────────────────
+// 存在 id 為 wishlist 的 _marker 記錄裡，和收藏分開，不參與推薦與幸運香水。
+// WISH_SEED：使用者在聊天中說想買的款。用固定 id 補進心願單；她刪掉或買到後 id 記在 wishGone，不會再出現。
+const WISH_SEED = [
+  { id:"ws_goldleaf", nameZh:"茶路", name:"Gold Leaf Extraordinaire", brand:"Ormonde Jayne", year:"2025", top:["烏龍茶","黑醋栗葉","杜松子"], middle:["保加利亞玫瑰","小花茉莉"], base:["正山小種","香根草","雪松","麝香"], description:"與 Noseway 合作的台灣限定款，靈感來自台灣茶。" },
+  { id:"ws_purpose", nameZh:"浮圖行者", name:"Purpose", brand:"Amouage", year:"2023", top:["乳香","粉紅胡椒","多香果","佛手柑"], middle:["香根草","紙莎草","檀香","玫瑰"], base:["廣藿木","麂皮","番紅花"], description:"原版淡香精。乳香與胡椒開場，底下是香根草和麂皮。" },
+  { id:"ws_guidance46", nameZh:"秘藏神諭 46", name:"Guidance 46", brand:"Amouage", year:"2024", top:["西洋梨","榛果","玫瑰水","苦杏仁","乳香","粉紅胡椒"], middle:["玫瑰","桂花","番紅花","小花茉莉"], base:["檀香","廣藿木","香草","黃葵","龍涎香","岩玫瑰","香附子"], description:"香精版，濃度 46%。" },
+  { id:"ws_wind", nameZh:"一城風柔", name:"The Wind She Brings", brand:"Noseway", year:"2026", top:["焚香","竹葉","玉蘭"], middle:["廟埕香灰","粉紅薔薇","茶葉"], base:["檀木","琥珀","檜木","黑松木"], description:"以媽祖與廟宇慶典為靈感。" },
+  { id:"ws_formosa", nameZh:"小小多山的國家", name:"Formosa", brand:"Noseway", year:"2026", top:[], middle:["冷杉葉","四季春茶葉","黑松木","肖楠木","檜木"], base:[], description:"台灣山林的木質調，官方只列香材、不分前中後調。" },
+];
+const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); return !!x && x === String(b || "").trim().toLowerCase(); };
+const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
+async function saveWishes() { await store.put({ id: "wishlist", savedAt: 0, _marker: true, value: ST.wishes, gone: ST.wishGone }); }
+// 補上 WISH_SEED，並移除已經在收藏裡的款；有變動回傳 true
+function syncWishes() {
+  let changed = false;
+  for (const w of WISH_SEED) {
+    if (ST.wishGone.indexOf(w.id) >= 0 || ST.wishes.some((x) => x.id === w.id || samePerfume(x, w))) continue;
+    ST.wishes.push({ id: w.id, savedAt: Date.now(), nameZh: w.nameZh, name: w.name, brand: w.brand, year: w.year, notes: { top: w.top, middle: w.middle, base: w.base }, description: w.description });
+    changed = true;
+  }
+  const owned = ST.wishes.filter((w) => ST.collection.some((c) => samePerfume(c, w)));
+  if (owned.length) {
+    owned.forEach((w) => { if (ST.wishGone.indexOf(w.id) < 0) ST.wishGone.push(w.id); });
+    ST.wishes = ST.wishes.filter((w) => owned.indexOf(w) < 0);
+    changed = true;
+  }
+  return changed;
+}
+async function removeWish(id) {
+  ST.wishes = ST.wishes.filter((w) => w.id !== id);
+  if (ST.wishGone.indexOf(id) < 0) ST.wishGone.push(id);
+  try { await saveWishes(); } catch (e) {}
+  render();
+}
+// 買到了：先存進收藏，成功後才從心願單移除
+async function buyWish(id) {
+  const w = ST.wishes.find((x) => x.id === id); if (!w) return;
+  const entry = { id: "p_" + Date.now(), savedAt: Date.now(), name: w.name, nameZh: w.nameZh, brand: w.brand, year: w.year, notes: w.notes, description: w.description };
+  try { await store.put(entry); } catch (e) { return; }
+  ST.collection = [entry].concat(ST.collection);
+  ST.wishNote = "「" + w.nameZh + "」已移到我的收藏。";
+  await removeWish(id);
+}
+
+function openWishForm(item) {
+  if (item) openEditForm(item); else openAddForm();
+  ST.formTarget = "wish"; render();
+}
+function openAddForm() { ST.formTarget = "collection"; ST.form = emptyForm(); ST.editingId = null; ST.formError = null; ST.showForm = true; render(); }
 function openEditForm(item) {
+  ST.formTarget = "collection";
   ST.form = {
     name: item.name||"", nameZh: item.nameZh||"", brand: item.brand||"", year: item.year||"",
     top: ((item.notes&&item.notes.top)||[]).join("、"), middle: ((item.notes&&item.notes.middle)||[]).join("、"), base: ((item.notes&&item.notes.base)||[]).join("、"),
@@ -1584,6 +1641,15 @@ async function saveForm() {
     name: f.name.trim() || f.nameZh.trim(), nameZh: f.nameZh.trim() || f.name.trim(),
     brand: f.brand.trim(), year: f.year.trim(), notes: notes, description: f.description.trim(),
   };
+  if (ST.formTarget === "wish") {
+    if (ST.collection.some((c) => samePerfume(c, base))) { ST.formError = "這款已經在你的收藏裡了。"; render(); return; }
+    if (ST.wishes.some((w) => w.id !== ST.editingId && samePerfume(w, base))) { ST.formError = "這款已經在心願單裡了。"; render(); return; }
+    const before = ST.wishes;
+    ST.wishes = ST.editingId ? before.map((w) => w.id === ST.editingId ? Object.assign({}, w, base) : w)
+      : [Object.assign({ id: "w_" + Date.now(), savedAt: Date.now() }, base)].concat(before);
+    try { await saveWishes(); } catch (e) { ST.wishes = before; ST.formError = "儲存失敗，請再試一次。"; render(); return; }
+    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishNote = ""; render(); return;
+  }
   try {
     if (ST.editingId) {
       const existing = ST.collection.find((c) => c.id === ST.editingId) || {};
@@ -1595,6 +1661,7 @@ async function saveForm() {
       await store.put(entry);
       ST.collection = [entry].concat(ST.collection);
     }
+    if (syncWishes()) { try { await saveWishes(); } catch (e) {} }
     ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; render();
   } catch (e) { ST.formError = "儲存失敗，請再試一次。"; render(); }
 }
@@ -1673,14 +1740,14 @@ function render() {
     const f = ST.form;
     const errHTML = ST.formError ? '<div class="f-err">' + esc(ST.formError) + '</div>' : "";
     modalHTML = '<div class="overlay" id="overlay"><div class="modal" id="modal"><button class="close" id="close-modal">' + IC.x() + '</button>' +
-      '<div class="modal-title">' + (ST.editingId ? '編輯香水' : '新增香水') + '</div>' +
+      '<div class="modal-title">' + (ST.formTarget === "wish" ? (ST.editingId ? '編輯心願' : '加入心願單') : (ST.editingId ? '編輯香水' : '新增香水')) + '</div>' +
       '<div class="f-row"><div class="field"><div class="f-label">中文名稱</div><input class="input" id="f-nameZh" value="' + esc(f.nameZh) + '" placeholder="例如：檀香 33"></div><div class="field"><div class="f-label">原文名稱</div><input class="input" id="f-name" value="' + esc(f.name) + '" placeholder="Santal 33"></div></div>' +
       '<div class="f-row"><div class="field"><div class="f-label">品牌</div><input class="input" id="f-brand" value="' + esc(f.brand) + '" placeholder="Le Labo"></div><div class="field"><div class="f-label">年份</div><input class="input" id="f-year" value="' + esc(f.year) + '" placeholder="2011"></div></div>' +
       '<div class="field"><div class="f-label">前調（用、或逗號分隔）</div><input class="input" id="f-top" value="' + esc(f.top) + '" placeholder="小豆蔻、紫羅蘭"></div>' +
       '<div class="field"><div class="f-label">中調</div><input class="input" id="f-middle" value="' + esc(f.middle) + '" placeholder="鳶尾、皮革"></div>' +
       '<div class="field"><div class="f-label">後調</div><input class="input" id="f-base" value="' + esc(f.base) + '" placeholder="檀香、雪松、麝香"></div>' +
       '<div class="field"><div class="f-label">描述（選填）</div><input class="input" id="f-description" value="' + esc(f.description) + '" placeholder="一句話形容它的氣味性格"></div>' +
-      errHTML + '<button class="save-btn" id="save-form">' + (ST.editingId ? '儲存修改' : '加入收藏') + '</button></div></div>';
+      errHTML + '<button class="save-btn" id="save-form">' + (ST.editingId ? '儲存修改' : (ST.formTarget === "wish" ? '加入心願單' : '加入收藏')) + '</button></div></div>';
   }
 
   // ── 篩選面板（主功能，常駐顯示） ──
@@ -1811,10 +1878,23 @@ function render() {
     tarotPanel = '<div class="narrow panel"><div class="w-title">本日幸運香水</div><div class="w-date">' + (() => { const d = new Date(); return d.getFullYear() + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + String(d.getDate()).padStart(2, "0"); })() + '</div>' + luckyNav + '<div class="w-sub">' + sub + '</div>' + body + '</div>';
   }
 
+  // ── 心願單分頁 ──
+  const wishRows = ST.wishes.map((w) => {
+    const orig = w.name && w.name !== w.nameZh ? '<span class="rl-orig">' + esc(w.name) + '</span>' : "";
+    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div>' +
+      (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + pyramidHTML(w.notes, true) +
+      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
+  }).join("");
+  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
+    (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
+    '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
+    (wishRows || '<div class="hint">心願單是空的。</div>') + '</div>';
+
   const tabNav =
     '<div class="narrow tab-nav">' +
     '<button class="tab-btn' + (ST.tab === "filter" ? ' on' : '') + '" data-tab="filter">今天該擦哪一瓶？</button>' +
     '<button class="tab-btn' + (ST.tab === "tarot" ? ' on' : '') + '" data-tab="tarot">本日幸運香水</button>' +
+    '<button class="tab-btn' + (ST.tab === "wish" ? ' on' : '') + '" data-tab="wish">心願單</button>' +
     '</div>';
 
   document.getElementById("app").innerHTML =
@@ -1822,7 +1902,7 @@ function render() {
     '<header class="narrow" style="margin-bottom:24px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">' + IC.droplet(18,"#C9A85C",1.5) + '<span class="kicker">香水收藏室</span></div><h1 class="title">The <em>Perfume</em> Cabinet</h1><p class="subtitle">記錄你的香水，依季節、香調、心情挑出最適合的幾款。</p><div class="gold-rule"><span>✦</span></div></header>' +
     '<div class="narrow"><button class="btn-add" id="add-btn">' + IC.plus(17) + ' 新增香水</button></div>' +
     tabNav +
-    (ST.tab === "filter" ? filterPanel : tarotPanel) +
+    (ST.tab === "filter" ? filterPanel : ST.tab === "wish" ? wishPanel : tarotPanel) +
     '<div class="wide col-head" id="col-toggle"><span class="col-title">我的收藏</span><span class="count">' + ST.collection.length + '</span><span class="col-arrow">' + (ST.collectionCollapsed ? '展開 ▼' : '收起 ▲') + '</span></div>' +
     (ST.collectionCollapsed ? '' : '<div class="wide">' + listHTML + '</div>') +
     '<footer class="footer"><div class="footer-rule"><span>✦</span></div><div class="footer-text">©2026 Cryogenically</div></footer>' +
@@ -1834,7 +1914,7 @@ function render() {
 function bind() {
   const add = document.getElementById("add-btn"); if (add) add.onclick = openAddForm;
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
-    ST.tab = b.getAttribute("data-tab");
+    ST.tab = b.getAttribute("data-tab"); ST.wishNote = "";
     if (ST.tab === "tarot" && ST.luckyMode === "astro") ensureAstro();
     else if (ST.tab === "tarot" && !ST.tarot && !ST.tarotLoading) { drawTarot(false); return; }
     render();
@@ -1849,6 +1929,10 @@ function bind() {
     else if (!ST.tarot && !ST.tarotLoading) { drawTarot(false); return; }
     render();
   });
+  const wa = document.getElementById("wish-add"); if (wa) wa.onclick = () => openWishForm(null);
+  document.querySelectorAll("[data-wbuy]").forEach((b) => b.onclick = () => buyWish(b.getAttribute("data-wbuy")));
+  document.querySelectorAll("[data-wedit]").forEach((b) => b.onclick = () => { const w = ST.wishes.find((x) => x.id === b.getAttribute("data-wedit")); if (w) openWishForm(w); });
+  document.querySelectorAll("[data-wdel]").forEach((b) => b.onclick = () => { ST.wishNote = ""; removeWish(b.getAttribute("data-wdel")); });
   const draw = document.getElementById("draw-card"); if (draw) draw.onclick = () => drawTarot(false);
   const flip = document.getElementById("flip-card"); if (flip) flip.onclick = flipTarot;
   const redraw = document.getElementById("redraw"); if (redraw) redraw.onclick = () => drawTarot(true);
@@ -1890,6 +1974,8 @@ function bind() {
   if (savedAstro && savedAstro.value) ST.astroSaved = savedAstro.value;
   const tomb = raw.find((x) => x.id === "deleted_keys");
   ST.deletedKeys = (tomb && Array.isArray(tomb.value)) ? tomb.value : [];
+  const savedWish = raw.find((x) => x.id === "wishlist");
+  if (savedWish) { ST.wishes = Array.isArray(savedWish.value) ? savedWish.value : []; ST.wishGone = Array.isArray(savedWish.gone) ? savedWish.gone : []; }
 
   // ── 自動校正（每次開啟都執行，冪等）──────────────────
   // 不論資料目前是什麼狀態，都收斂成：香水庫全部 + 你手動新增的，各一份。
@@ -1899,7 +1985,10 @@ function bind() {
   // 0) 清掉已移出收藏的款（只清 RETIRED_AT 之前就存在的）
   {
     const rz = new Set(RETIRED_ZH), ren = new Set(RETIRED_EN);
-    const isRetired = (o) => (rz.has(keyOf(o)) || (o.name && ren.has(String(o.name).trim()))) && (Number(o.savedAt) || 0) < RETIRED_AT;
+    const isRetired = (o) => {
+      const at = Number(o.savedAt) || 0, zh = keyOf(o), en = String(o.name || "").trim();
+      return (rz.has(zh) && at < (RETIRED_AT_BY[zh] || RETIRED_AT)) || (!!en && ren.has(en) && at < (RETIRED_AT_BY[en] || RETIRED_AT));
+    };
     const gone = items.filter(isRetired);
     for (const it of gone) { try { await store.del(it.id); } catch (e) {} }
     items = items.filter((o) => !isRetired(o));
@@ -1956,6 +2045,7 @@ function bind() {
   // 4) 寫回
   for (const it of keep) { try { await store.put(it); } catch (e) {} }
   ST.collection = keep.sort((a, b) => b.savedAt - a.savedAt);
+  if (syncWishes()) { try { await saveWishes(); } catch (e) {} }
 
   ST.loading = false;
   render();
