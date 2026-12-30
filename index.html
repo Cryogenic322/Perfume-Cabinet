@@ -198,10 +198,6 @@
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
   @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
-  .wish-row > summary { list-style: none; cursor: pointer; position: relative; padding-right: 24px; }
-  .wish-row > summary::-webkit-details-marker { display: none; }
-  .wish-row > summary::after { content: "▼"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%); font-size: 10px; color: var(--muted); }
-  .wish-row[open] > summary::after { content: "▲"; }
   .wish-row { padding: 13px 0; border-bottom: 1px solid var(--border-2); }
   .wish-row:last-child { border-bottom: none; padding-bottom: 0; }
   .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
@@ -1567,6 +1563,7 @@ async function toggleFavorite(id) {
 const WISH_SEED = [
   { id:"ws_goldleaf", nameZh:"茶路", name:"Gold Leaf Extraordinaire", brand:"Ormonde Jayne", year:"2025", top:["烏龍茶","黑醋栗葉","杜松子"], middle:["保加利亞玫瑰","小花茉莉"], base:["正山小種","香根草","雪松","麝香"], description:"與 Noseway 合作的台灣限定款，靈感來自台灣茶。" },
   { id:"ws_purpose", nameZh:"浮圖行者", name:"Purpose", brand:"Amouage", year:"2023", top:["乳香","粉紅胡椒","多香果","佛手柑"], middle:["香根草","紙莎草","檀香","玫瑰"], base:["廣藿木","麂皮","番紅花"], description:"原版淡香精。乳香與胡椒開場，底下是香根草和麂皮。" },
+  { id:"ws_guidance", nameZh:"秘藏神諭", name:"Guidance", brand:"Amouage", year:"2023", top:["西洋梨","乳香","榛果"], middle:["番紅花","玫瑰","小花茉莉","桂花"], base:["岩玫瑰","檀香","廣藿木","龍涎香","香草"], description:"原版淡香精，濃度 25%。" },
   { id:"ws_guidance46", nameZh:"秘藏神諭 46", name:"Guidance 46", brand:"Amouage", year:"2024", top:["西洋梨","榛果","玫瑰水","苦杏仁","乳香","粉紅胡椒"], middle:["玫瑰","桂花","番紅花","小花茉莉"], base:["檀香","廣藿木","香草","黃葵","龍涎香","岩玫瑰","香附子"], description:"香精版，濃度 46%。" },
   { id:"ws_wind", nameZh:"一城風柔", name:"The Wind She Brings", brand:"Noseway", year:"2026", top:["焚香","竹葉","玉蘭"], middle:["廟埕香灰","粉紅薔薇","茶葉"], base:["檀木","琥珀","檜木","黑松木"], description:"以媽祖與廟宇慶典為靈感。" },
   { id:"ws_formosa", nameZh:"小小多山的國家", name:"Formosa", brand:"Noseway", year:"2026", top:[], middle:["冷杉葉","四季春茶葉","黑松木","肖楠木","檜木"], base:[], description:"台灣山林的木質調，官方只列香材、不分前中後調。" },
@@ -1593,6 +1590,7 @@ const WISH_SEED = [
   { id:"ws_babel", nameZh:"Biblioteca de Babel", name:"Biblioteca de Babel", brand:"Fueguia 1833", year:"2010", top:["智利雪松"], middle:["卡布瑞瓦木"], base:["肉桂"], description:"以波赫士的《巴別圖書館》為靈感，舊書與木書架。" },
   { id:"ws_midnightespresso", nameZh:"Midnight Espresso", name:"Midnight Espresso", brand:"Kilian", year:"2026", top:["咖啡","蘭姆酒"], middle:["巧克力","榛果"], base:["香草","安息香"], description:"濃縮咖啡馬丁尼。" },
   { id:"ws_odyssey", nameZh:"The Odyssey", name:"The Odyssey", brand:"MITH", year:"2024", top:["佛手柑","檸檬","小豆蔻"], middle:["薑","茉莉","白松香"], base:["雪松","檀香","麝香"], description:"柑橘辛香轉奶感檀香。" },
+  { id:"ws_ningshan", nameZh:"凝山", name:"Ici, le pas s’arrête", brand:"TERRA．T", year:"2026", top:["醒目薰衣草","快樂鼠尾草"], middle:["台灣肖楠","雪茄","絲柏"], base:["檀香","樺木","香桃木"], description:"台灣調香師謝凱薇的作品，2026 年 Art and Olfaction Awards 獨立組金獎。" },
 ];
 const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); return !!x && x === String(b || "").trim().toLowerCase(); };
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
@@ -1710,6 +1708,13 @@ async function removeItem(id) {
 }
 
 // ── 畫面 ──────────────────────────────────────────────
+// 心願單的香調表；官方不分前中後調的（只填 middle）標成「香材」
+function wishNotesHTML(notes) {
+  const html = pyramidHTML(notes, true), n = notes || {};
+  if ((n.top || []).length || (n.base || []).length || !(n.middle || []).length) return html;
+  const t = NOTE_TIERS.find((x) => x.key === "middle");
+  return html.replace(">" + t.label + "<", ">香材<").replace(">" + t.sub + "<", ">NOTES<");
+}
 function pyramidHTML(notes, compact) {
   if (!notes) return "";
   if (!NOTE_TIERS.some((t) => (notes[t.key]||[]).length)) return "";
@@ -1908,11 +1913,11 @@ function render() {
   // ── 心願單分頁 ──
   const wishRows = ST.wishes.map((w) => {
     const orig = w.name && w.name !== w.nameZh ? '<span class="rl-orig">' + esc(w.name) + '</span>' : "";
-    return '<details class="wish-row"><summary><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div></summary>' +
-      (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + pyramidHTML(w.notes, true) +
-      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></details>';
+    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(w.brand || "—") + (w.year ? ' · ' + esc(w.year) : '') + '</div>' +
+      (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + wishNotesHTML(w.notes) +
+      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
   }).join("");
-  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。點名稱看香調，按「買到了」就移到我的收藏。</div>' +
+  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
     (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
     '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
     (wishRows || '<div class="hint">心願單是空的。</div>') + '</div>';
