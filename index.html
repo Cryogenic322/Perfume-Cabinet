@@ -892,25 +892,24 @@ function concOf(p) {
 }
 
 // 規格：使用者 2026-12-31 自己整理的。織品噴霧、身體噴霧已經寫在濃度，不另外填。
-const SIZE_OPTIONS = ["針管", "小香", "正裝", "小香＋針管", "正裝＋針管", "正裝＋小香"];   // 同一款可能有兩種
+const SIZE_OPTIONS = ["針管", "小香", "正裝"];
 const SIZE_GROUPS = {
   "針管": ["狐狸","獵犬","羚羊","犀牛","租賃心臟","過度換氣","未付思緒","雪盲症","妄聽症","失語症","玫瑰金漾 綻放喜悅","晶豔","藍色男性淡香精","傾城之魅運動","曠野之心淬鍊香精","Miss Dior 香氛","玫瑰之水","荒蕪果實","奇蹟天光","Roberto Cavalli 女性淡香精","松林遠岸"],
-  "小香": ["島嶼青蕨","柑橘綠茶","英雄神話男性香精","Chloé 同名女性淡香精","時尚鉑金","檀道","摯愛男性香精","自信無界","慵懶早晨","壁爐火光","重構本我","鈴蘭"],
-  "小香＋針管": ["公鹿","公牛"],
-  "正裝": ["甦醒森林","黎深·霽雪來信","Club de Nuit Sillage","Pure","Savon","黑胡桃木","北國雪松精粹","No.39 Robe White","一生之鹽","英國梨與小蒼蘭","紳藍時尚","冥府之路彼岸花","狂戀苦艾","淘氣大野狼","黑澤","黑澤運動版","001 男性淡香精","Mystery for Him","Green Sandalwood","茶之外","北釋洋流"],
+  "小香": ["島嶼青蕨","柑橘綠茶","英雄神話男性香精","Chloé 同名女性淡香精","時尚鉑金","檀道","摯愛男性香精","自信無界","公鹿","公牛","慵懶早晨","壁爐火光","重構本我","鈴蘭"],
+  "正裝": ["甦醒森林","黎深·霽雪來信","Club de Nuit Sillage","Pure","Savon","黑胡桃木","北國雪松精粹","No.39 Robe White","一生之鹽","英國梨與小蒼蘭","紳藍時尚","冥府之路彼岸花","狂戀苦艾","淘氣大野狼","黑澤","黑澤運動版","001 男性淡香精","Mystery for Him","Green Sandalwood","茶之外","北釋洋流","白茶"],
 };
 const SIZE_PROFILE = {};
 Object.keys(SIZE_GROUPS).forEach((k) => SIZE_GROUPS[k].forEach((n) => { SIZE_PROFILE[n] = k; }));
 // 她在 App 裡改過的優先；改過名字的款用原本的香水庫名稱查
 function sizeOf(p) {
-  if (typeof p.size === "string") return p.size;
+  if (p.size === "" || SIZE_OPTIONS.indexOf(p.size) >= 0) return p.size;
   const key = (x) => String(x || "").replace(/（[^）]*）/g, "").trim();
   return SIZE_PROFILE[key(p.nameZh)] || SIZE_PROFILE[key(p.libZh)] || "";
 }
-// 名字下面那行：濃度，只有針管或小香的才加註（有正裝的只在展開後顯示）
+// 名字下面那行：濃度，針管和小香才加註（正裝是常態，只在展開後顯示）
 function specOf(p) {
   const z = sizeOf(p);
-  return [concOf(p), z.indexOf("正裝") >= 0 ? "" : z].filter(Boolean).join(" · ");
+  return [concOf(p), z === "正裝" ? "" : z].filter(Boolean).join(" · ");
 }
 
 // ── 補火（五行）：火對應「焦」味，也就是燃燒、烘烤、煙燻，以及溫熱的辛香與樹脂 ─────
