@@ -132,12 +132,10 @@
   .hit-pill { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgba(201,168,92,0.12); border: 1px solid rgba(201,168,92,0.3); color: var(--gold-text-2); }
   .rl-side { flex-shrink: 0; }
 
-  .col-arrow { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--gold-text-2); align-self: center; }
   .empty { text-align: center; color: var(--muted-2); font-size: 14px; padding: 40px 0; }
 
   /* 看起來小、按得到的範圍有 44px */
-  .wish-acts .lucky-btn, .weather-x { position: relative; }
-  .wish-acts .lucky-btn::after { content: ""; position: absolute; inset: -6px 0; }
+  .weather-x { position: relative; }
   .weather-x::after { content: ""; position: absolute; inset: -10px; }
   .close::after { content: ""; position: absolute; inset: -9px; }
   .c-name { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; color: var(--text-strong); }
@@ -180,7 +178,7 @@
     /* 動畫用 GPU 合成，避免手機掉格 */
     .tarot-card.back, .tarot-result .tarot-card.front { will-change: transform; transform: translateZ(0); }
   }
-  /* 我的收藏：一支一列，點了才展開 */
+  /* 我的收藏、心願單：一支一列，點了才展開 */
   .col-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .col-top .btn-add { padding: 0 16px; min-height: 44px; }
   .col-search { position: relative; margin-top: 14px; }
@@ -225,15 +223,15 @@
   .tab-btn { white-space: nowrap; }
   @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 13px 0; letter-spacing: 0; } }
   @media (max-width: 350px) { .tab-nav { gap: 4px; } .tab-btn { font-size: 11.5px; } }
-  .wish-group { border-bottom: 1px solid var(--border-2); }
-  .wish-toggle { display: block; width: 100%; padding: 13px 0; background: none; border: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
-  .wish-toggle .brand-head { margin: 0; }
-  .wish-toggle .col-arrow { flex: none; }
-  .wish-names { display: block; margin-top: 4px; font-size: 13px; line-height: 1.6; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .wish-bar { display: flex; justify-content: flex-end; margin-top: 12px; }
-  .wish-row { padding: 13px 0; border-bottom: 1px solid var(--border-2); }
-  .wish-row:last-child { border-bottom: none; padding-bottom: 18px; }
-  .wish-acts { display: flex; gap: 8px; margin-top: 12px; }
+  /* 心願單：名稱和原文名排同一行，清單較短；展開後才換行顯示完整 */
+  .wish-list .col-group { margin-top: 15px; }
+  .wish-list .col-open { min-height: 44px; padding: 5px 0; }
+  .wish-list .col-open > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wish-list .col-open[aria-expanded="true"] > span { white-space: normal; }
+  .wish-list .c-name { display: inline; }
+  .wish-list .col-orig { display: inline; margin-left: 8px; }
+  .wish-list .col-acts { justify-content: flex-start; gap: 8px; }
+  .wish-list .col-acts .danger { margin-left: auto; }
   .weather-sect { margin-top: -6px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
   .weather-line { font-size: 12px; color: var(--muted); }
   .weather-x { border: none; background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; padding: 2px 6px; }
@@ -675,9 +673,9 @@ const ST = {
   searchText: "",
   avoidText: "",
   filterResult: null,
-  colQuery: "", colBrand: "", colFav: false, colOpen: {},   // 我的收藏：搜尋、品牌、只看最愛、展開的款（都不記憶）
+  ls: { col: { q: "", brand: "", fav: false, open: {} }, wish: { q: "", brand: "", fav: false, open: {} } },   // 我的收藏、心願單的搜尋、品牌、只看最愛、展開的款（都不記憶）
   deletedKeys: [],
-  wishes: [], wishGone: [], wishOpen: {},   // 心願單
+  wishes: [], wishGone: [],                 // 心願單
   formTarget: "collection",                 // 表單存到 "collection" | "wish"
   theme: "light",
   tab: "filter",          // "filter" | "tarot" | "col" | "wish"
@@ -1605,9 +1603,9 @@ async function toggleFavorite(id) {
   if (!item) return;
   item.favorite = !item.favorite;
   try { await store.put(item); } catch (e) {}
-  drawCol(); refocus("cfav", id);
+  drawList("col"); refocus("cfav", id);
   // 只看最愛時取消愛心，那一列會馬上消失，給她復原
-  if (ST.colFav && !item.favorite) showToast("「" + (item.nameZh || item.name) + "」已移出最愛", async () => {
+  if (ST.ls.col.fav && !item.favorite) showToast("「" + (item.nameZh || item.name) + "」已移出最愛", async () => {
     const it = ST.collection.find((c) => c.id === id); if (!it) return;
     it.favorite = true; await store.put(it);
   });
@@ -1686,7 +1684,6 @@ const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); ret
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
 async function saveWishes() { await store.put({ id: "wishlist", savedAt: 0, _marker: true, value: ST.wishes, gone: ST.wishGone }); }
 // 補上 WISH_SEED，並移除已經在收藏裡的款；有變動回傳 true
-function wishBrand(w) { return String(w.brand || "").trim() || "未分類"; }
 function syncWishes() {
   let changed = false;
   for (const w of WISH_SEED) {
@@ -1782,10 +1779,12 @@ async function saveForm() {
     if (ST.collection.some((c) => samePerfume(c, base))) { ST.formError = "這款已經在你的收藏裡了。"; render(); return; }
     if (ST.wishes.some((w) => w.id !== ST.editingId && samePerfume(w, base))) { ST.formError = "這款已經在心願單裡了。"; render(); return; }
     const before = ST.wishes;
-    ST.wishes = ST.editingId ? before.map((w) => w.id === ST.editingId ? Object.assign({}, w, base) : w)
-      : [Object.assign({ id: "w_" + Date.now(), savedAt: Date.now() }, base)].concat(before);
+    const added = ST.editingId ? null : Object.assign({ id: "w_" + Date.now(), savedAt: Date.now() }, base);
+    ST.wishes = added ? [added].concat(before) : before.map((w) => w.id === ST.editingId ? Object.assign({}, w, base) : w);
     try { await saveWishes(); } catch (e) { ST.wishes = before; ST.formError = "儲存失敗，請再試一次。"; render(); return; }
-    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishOpen[wishBrand(base)] = true; render(); return;
+    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; render();
+    if (added) revealRow("wish", added, "已加入心願單「" + added.nameZh + "」");
+    return;
   }
   let added = null;
   try {
@@ -1800,15 +1799,11 @@ async function saveForm() {
       const entry = Object.assign({ id: "p_" + Date.now(), savedAt: Date.now() }, base);
       await store.put(entry);
       ST.collection = [entry].concat(ST.collection);
-      resetCol(); ST.colOpen[entry.id] = true; added = entry;   // 清掉篩選，讓她看到剛加的這款
+      added = entry;   // 清掉篩選，讓她看到剛加的這款
     }
     if (syncWishes()) { try { await saveWishes(); } catch (e) {} }
     ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; render();
-    if (added) {
-      const row = [...document.querySelectorAll("[data-crow]")].find((x) => x.dataset.crow === added.id);
-      if (row) row.scrollIntoView({ block: "center" });
-      showToast("已加入「" + added.nameZh + "」");
-    }
+    if (added) revealRow("col", added, "已加入「" + added.nameZh + "」");
   } catch (e) { ST.formError = "儲存失敗，請再試一次。"; render(); }
 }
 async function removeItem(id) {
@@ -1854,64 +1849,95 @@ function pyramidHTML(notes, compact) {
   return '<div class="pyramid">' + rows + '</div>';
 }
 
-// ── 我的收藏（分頁）──────────────────────────────────
-// 搜尋、品牌、最愛三個條件同時成立才列出。關鍵字的比對方式和「今天該擦哪一瓶」的搜尋相同，另外也比對濃度。
-function colFiltered() {
-  const terms = String(ST.colQuery || "").toLowerCase().split(/[、,，\s]+/).filter(Boolean);
-  return ST.collection.filter((p) => {
-    if (ST.colFav && !p.favorite) return false;
-    if (ST.colBrand && (p.brand || "未分類") !== ST.colBrand) return false;
+// ── 我的收藏、心願單：共用的清單 ──────────────────────
+// 兩個分頁的搜尋、品牌選單、分組、展開都走這裡，差別只在 LISTS 的設定。
+// 搜尋、品牌、最愛三個條件同時成立才列出。關鍵字的比對方式和「今天該擦哪一瓶」的搜尋相同。
+const brandOf = (p) => String(p.brand || "").trim() || "未分類";
+const byBrand = (a, b) => a.localeCompare(b, "zh-Hant");
+const LISTS = {
+  col: {
+    title: "我的收藏", items: () => ST.collection, row: colRowHTML, hasFav: true, add: () => openAddForm(),
+    sub: "", empty: "收藏室還是空的。按上方「新增」開始建立。",
+    hay: (p) => [concOf(p)],
+  },
+  wish: {
+    title: "心願單", items: () => ST.wishes, row: wishRowHTML, hasFav: false, add: () => openWishForm(null),
+    sub: "想買的香水放這裡，不會混進收藏和推薦。點開一支，按「買到了」就移到我的收藏。", empty: "心願單是空的。按上方「新增」加入想買的香水。",
+    hay: (w) => w.contains || [],
+  },
+};
+function filterList(k) {
+  const L = LISTS[k], f = ST.ls[k];
+  const terms = String(f.q || "").toLowerCase().split(/[、,，\s]+/).filter(Boolean);
+  return L.items().filter((p) => {
+    if (f.fav && !p.favorite) return false;
+    if (f.brand && brandOf(p) !== f.brand) return false;
     if (!terms.length) return true;
-    const hay = [p.nameZh, p.name, p.brand, allNotesOf(p), p.description, concOf(p)].join(" ").toLowerCase();
+    const hay = [p.nameZh, p.name, p.brand, allNotesOf(p), p.description].concat(L.hay(p)).join(" ").toLowerCase();
     return terms.every((t) => hay.indexOf(t) >= 0);
   });
 }
 function colRowHTML(p) {
-  const id = esc(p.id), open = !!ST.colOpen[p.id], fav = !!p.favorite;
+  const id = esc(p.id), open = !!ST.ls.col.open[p.id], fav = !!p.favorite;
   const sub = [concOf(p), p.name && p.name !== p.nameZh ? p.name : ""].filter(Boolean).map(esc).join(" · ");
   return '<div class="col-row" data-crow="' + id + '"><div class="col-line"><button class="col-open" data-copen="' + id + '" aria-expanded="' + open + '"><span><span class="c-name">' + esc(p.nameZh || p.name) + '</span>' + (sub ? '<span class="col-orig">' + sub + '</span>' : '') + '</span>' + IC.chevron() + '</button>' +
     '<button class="col-heart" data-cfav="' + id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? '取消最愛：' : '加入最愛：') + esc(p.nameZh || p.name) + '">' + IC.heart(18, "currentColor") + '</button></div>' +
     (open ? '<div class="col-detail">' + (p.year ? '<p class="col-meta">' + esc(p.year) + ' 年</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
       '<div class="col-acts"><button class="lucky-btn" data-cedit="' + id + '">編輯</button><button class="lucky-btn danger" data-cdel="' + id + '">刪除</button></div></div>' : '') + '</div>';
 }
-function colListHTML(list) {
+function wishRowHTML(w) {
+  const id = esc(w.id), open = !!ST.ls.wish.open[w.id];
+  return '<div class="col-row" data-crow="' + id + '"><button class="col-open" data-copen="' + id + '" aria-expanded="' + open + '" style="width:100%"><span><span class="c-name">' + esc(w.nameZh || w.name) + '</span>' + (w.name && w.name !== w.nameZh ? '<span class="col-orig">' + esc(w.name) + '</span>' : '') + '</span>' + IC.chevron() + '</button>' +
+    (open ? '<div class="col-detail">' + (w.year ? '<p class="col-meta">' + esc(w.year) + ' 年</p>' : '') + (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + (w.contains ? setHTML(w.contains) : wishNotesHTML(w.notes)) +
+      '<div class="col-acts"><button class="lucky-btn on" data-wbuy="' + id + '">買到了</button><button class="lucky-btn" data-wedit="' + id + '">編輯</button><button class="lucky-btn danger" data-wdel="' + id + '">移除</button></div></div>' : '') + '</div>';
+}
+function listHTML(k, list) {
+  const L = LISTS[k], all = L.items();
   if (ST.loading) return '<div class="empty">' + IC.spinner(20) + '</div>';
-  if (!ST.collection.length) return '<div class="empty">收藏室還是空的。按上方「新增」開始建立。</div>';
-  if (!list.length) return ST.colFav && !ST.collection.some((p) => p.favorite)
+  if (!all.length) return '<div class="empty">' + L.empty + '</div>';
+  if (!list.length) return ST.ls[k].fav && !all.some((p) => p.favorite)
     ? '<div class="empty">還沒有最愛。點香水右邊的愛心，就會出現在這裡。</div>'
-    : '<div class="empty">沒有符合的香水。<br><button class="lucky-btn" id="col-reset" style="margin-top:14px;min-height:44px">清除條件</button></div>';
+    : '<div class="empty">沒有符合的香水。<br><button class="lucky-btn" data-lsreset="1" style="margin-top:14px;min-height:44px">清除條件</button></div>';
   // 依品牌分組，品牌依名稱排序；同品牌內新加入的在前
   const groups = {};
-  list.forEach((p) => { const b = p.brand || "未分類"; (groups[b] = groups[b] || []).push(p); });
-  return Object.keys(groups).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
-    '<div class="col-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span>' + (groups[b].length > 1 ? '<span class="brand-count">' + groups[b].length + '</span>' : '') + '<span class="brand-line"></span></div>' + groups[b].map(colRowHTML).join("") + '</div>').join("");
+  list.forEach((p) => { const b = brandOf(p); (groups[b] = groups[b] || []).push(p); });
+  return Object.keys(groups).sort(byBrand).map((b) =>
+    '<div class="col-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span>' + (groups[b].length > 1 ? '<span class="brand-count">' + groups[b].length + '</span>' : '') + '<span class="brand-line"></span></div>' + groups[b].map(L.row).join("") + '</div>').join("");
 }
-function colCountText(list) { return (ST.colQuery.trim() || ST.colBrand || ST.colFav) && list.length ? "找到 " + list.length + " 支" : ""; }
+function listCountText(k, list) { const f = ST.ls[k]; return (f.q.trim() || f.brand || f.fav) && list.length ? "找到 " + list.length + " 支" : ""; }
 // 只重畫清單，不動搜尋欄：重建輸入框會打斷注音選字，也會收起鍵盤
-function drawCol() {
-  const box = document.getElementById("col-list"); if (!box) return;
-  const list = colFiltered();
-  box.innerHTML = colListHTML(list);
-  document.getElementById("col-n").textContent = colCountText(list);
-  document.getElementById("col-fav").setAttribute("aria-pressed", String(ST.colFav));
-  document.querySelector(".col-search").classList.toggle("has", !!ST.colQuery);
+function drawList(k) {
+  const box = document.getElementById(k + "-list"); if (!box) return;
+  const f = ST.ls[k], list = filterList(k), fav = document.getElementById(k + "-fav");
+  box.innerHTML = listHTML(k, list);
+  document.getElementById(k + "-n").textContent = listCountText(k, list);
+  if (fav) fav.setAttribute("aria-pressed", String(f.fav));
+  document.getElementById(k + "-search").classList.toggle("has", !!f.q);
+}
+function resetList(k) { Object.assign(ST.ls[k], { q: "", brand: "", fav: false }); }
+// 新增後清掉篩選、展開並捲到剛加的那一支
+function revealRow(k, item, msg) {
+  resetList(k); ST.ls[k].open[item.id] = true; render();
+  const row = [...document.querySelectorAll("[data-crow]")].find((x) => x.dataset.crow === item.id);
+  if (row) row.scrollIntoView({ block: "center" });
+  showToast(msg);
 }
 // 重畫後把焦點還給剛才按的按鈕，鍵盤與旁白操作才不會跳掉
 function refocus(key, id) {
   const el = [...document.querySelectorAll("[data-" + key + "]")].find((x) => x.dataset[key] === id);
   if (el) el.focus({ preventScroll: true });
 }
-function resetCol() { ST.colQuery = ""; ST.colBrand = ""; ST.colFav = false; }
-function colPanelHTML() {
-  const count = {};
-  ST.collection.forEach((p) => { const b = p.brand || "未分類"; count[b] = (count[b] || 0) + 1; });
-  if (ST.colBrand && !count[ST.colBrand]) ST.colBrand = "";   // 這個品牌已經沒有香水了，回到全部
-  const list = colFiltered();
-  const opts = Object.keys(count).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) => '<option value="' + esc(b) + '"' + (ST.colBrand === b ? ' selected' : '') + '>' + esc(b) + '（' + count[b] + '）</option>').join("");
-  return '<div class="narrow panel"><div class="col-top"><div class="w-title">我的收藏' + (ST.collection.length ? ' <span class="brand-count">' + ST.collection.length + '</span>' : '') + '</div><button class="btn-add" id="add-btn">' + IC.plus(16) + ' 新增</button></div>' +
-    '<div class="col-search' + (ST.colQuery ? ' has' : '') + '"><input class="input" id="col-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" aria-label="搜尋我的收藏" placeholder="搜尋名稱、品牌、香調" value="' + esc(ST.colQuery) + '"><button class="col-clear" id="col-clear" aria-label="清除搜尋">' + IC.x(16, "currentColor") + '</button></div>' +
-    '<div class="col-bar"><button class="col-fav" id="col-fav" aria-pressed="' + ST.colFav + '">' + IC.heart(15, "currentColor") + ' 最愛</button><div class="col-pick"><select class="input" id="col-brand" aria-label="只看某個品牌"><option value="">全部品牌</option>' + opts + '</select>' + IC.chevron() + '</div></div>' +
-    '<div class="col-n" id="col-n" aria-live="polite">' + colCountText(list) + '</div><div id="col-list">' + colListHTML(list) + '</div></div>';
+function listPanelHTML(k) {
+  const L = LISTS[k], f = ST.ls[k], all = L.items(), count = {};
+  all.forEach((p) => { const b = brandOf(p); count[b] = (count[b] || 0) + 1; });
+  if (f.brand && !count[f.brand]) f.brand = "";   // 這個品牌已經沒有香水了，回到全部
+  const list = filterList(k);
+  const opts = Object.keys(count).sort(byBrand).map((b) => '<option value="' + esc(b) + '"' + (f.brand === b ? ' selected' : '') + '>' + esc(b) + '（' + count[b] + '）</option>').join("");
+  return '<div class="narrow panel"><div class="col-top"><div class="w-title">' + L.title + (all.length ? ' <span class="brand-count">' + all.length + '</span>' : '') + '</div><button class="btn-add" id="' + k + '-add">' + IC.plus(16) + ' 新增</button></div>' +
+    (L.sub ? '<div class="w-sub" style="margin:8px 0 0">' + L.sub + '</div>' : '') +
+    '<div class="col-search' + (f.q ? ' has' : '') + '" id="' + k + '-search"><input class="input" id="' + k + '-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" aria-label="搜尋' + L.title + '" placeholder="搜尋名稱、品牌、香調" value="' + esc(f.q) + '"><button class="col-clear" id="' + k + '-clear" aria-label="清除搜尋">' + IC.x(16, "currentColor") + '</button></div>' +
+    '<div class="col-bar">' + (L.hasFav ? '<button class="col-fav" id="' + k + '-fav" aria-pressed="' + f.fav + '">' + IC.heart(15, "currentColor") + ' 最愛</button>' : '') + '<div class="col-pick"><select class="input" id="' + k + '-brand" aria-label="只看某個品牌"><option value="">全部品牌</option>' + opts + '</select>' + IC.chevron() + '</div></div>' +
+    '<div class="col-n" id="' + k + '-n" aria-live="polite">' + listCountText(k, list) + '</div><div class="' + k + '-list" id="' + k + '-list">' + listHTML(k, list) + '</div></div>';
 }
 
 function render() {
@@ -2060,23 +2086,6 @@ function render() {
   }
 
   // ── 心願單分頁 ──
-  const wishRow = (w) => {
-    const orig = w.name && w.name !== w.nameZh ? '<span class="rl-orig">' + esc(w.name) + '</span>' : "";
-    return '<div class="wish-row"><div class="rl-title">' + esc(w.nameZh) + ' ' + orig + '</div>' + (w.year ? '<div class="rl-brand">' + esc(w.year) + '</div>' : '') +
-      (w.description ? '<p class="c-desc">' + esc(w.description) + '</p>' : '') + (w.contains ? setHTML(w.contains) : wishNotesHTML(w.notes)) +
-      '<div class="wish-acts"><button class="lucky-btn on" data-wbuy="' + esc(w.id) + '">買到了</button><button class="lucky-btn" data-wedit="' + esc(w.id) + '">編輯</button><button class="lucky-btn" data-wdel="' + esc(w.id) + '">移除</button></div></div>';
-  };
-  const wishGroups = {};
-  ST.wishes.forEach((w) => { const b = wishBrand(w); (wishGroups[b] = wishGroups[b] || []).push(w); });
-  // 依品牌折疊，每次打開 App 都從收起開始；收起時仍列出香水名字
-  const wishBrands = Object.keys(wishGroups), wishAllOpen = wishBrands.length > 0 && wishBrands.every((b) => ST.wishOpen[b]);
-  const wishRows = wishBrands.slice().sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
-    '<div class="wish-group"><button class="wish-toggle" data-wtoggle="' + esc(b) + '" aria-expanded="' + !!ST.wishOpen[b] + '"><span class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + wishGroups[b].length + '</span><span class="brand-line"></span><span class="col-arrow">' + (ST.wishOpen[b] ? '收起 ▲' : '展開 ▼') + '</span></span>' +
-    (ST.wishOpen[b] ? '' : '<span class="wish-names">' + wishGroups[b].map((w) => esc(w.nameZh)).join("、") + '</span>') + '</button>' + (ST.wishOpen[b] ? wishGroups[b].map(wishRow).join("") : '') + '</div>').join("");
-  const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
-    '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
-    (wishRows ? '<div class="wish-bar"><button class="lucky-btn" id="wish-all">' + (wishAllOpen ? '全部收起' : '全部展開') + '</button></div>' + wishRows : '<div class="hint">心願單是空的。</div>') + '</div>';
-
   const tabNav =
     '<div class="narrow tab-nav">' +
     '<button class="tab-btn' + (ST.tab === "filter" ? ' on' : '') + '" data-tab="filter">今天擦哪瓶</button>' +
@@ -2089,15 +2098,37 @@ function render() {
     '<button class="theme-toggle" id="theme-toggle" title="切換深淺模式">' + (ST.theme === "dark" ? IC.sun() : IC.moon()) + '</button>' +
     '<header class="narrow" style="margin-bottom:24px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">' + IC.droplet(18,"#C9A85C",1.5) + '<span class="kicker">香水收藏室</span></div><h1 class="title">The <em>Perfume</em> Cabinet</h1><p class="subtitle">記錄你的香水，依季節、香調、心情挑出最適合的幾款。</p><div class="gold-rule"><span>✦</span></div></header>' +
     tabNav +
-    (ST.tab === "filter" ? filterPanel : ST.tab === "col" ? colPanelHTML() : ST.tab === "wish" ? wishPanel : tarotPanel) +
+    (ST.tab === "filter" ? filterPanel : LISTS[ST.tab] ? listPanelHTML(ST.tab) : tarotPanel) +
     '<footer class="footer"><div class="footer-rule"><span>✦</span></div><div class="footer-text">©2026 Cryogenically</div></footer>' +
     modalHTML;
 
   bind();
 }
 
+function bindList(k) {
+  const $ = (n) => document.getElementById(k + "-" + n), q = $("q"), f = ST.ls[k];
+  $("add").onclick = LISTS[k].add;
+  q.oninput = () => { f.q = q.value; drawList(k); };
+  q.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) q.blur(); };   // 收起鍵盤看結果
+  $("clear").onclick = () => { q.value = ""; f.q = ""; drawList(k); q.focus(); };
+  if ($("fav")) $("fav").onclick = () => { f.fav = !f.fav; drawList(k); };
+  $("brand").onchange = () => { f.brand = $("brand").value; drawList(k); };
+  // 清單會單獨重畫，所以用事件委派，只綁一次
+  $("list").onclick = (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    const d = b.dataset;
+    if (d.lsreset) { resetList(k); render(); }
+    else if (d.copen) { f.open[d.copen] = !f.open[d.copen]; drawList(k); refocus("copen", d.copen); }
+    else if (d.cfav) toggleFavorite(d.cfav);
+    else if (d.cedit) { const it = ST.collection.find((c) => c.id === d.cedit); if (it) openEditForm(it); }
+    else if (d.cdel) removeItem(d.cdel);
+    else if (d.wbuy) buyWish(d.wbuy);
+    else if (d.wedit) { const w = ST.wishes.find((x) => x.id === d.wedit); if (w) openWishForm(w); }
+    else if (d.wdel) removeWish(d.wdel);
+  };
+}
 function bind() {
-  const add = document.getElementById("add-btn"); if (add) add.onclick = openAddForm;
+  if (LISTS[ST.tab]) bindList(ST.tab);
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
     syncFilterInputs();   // 換分頁時留住還沒按搜尋的文字
     ST.tab = b.getAttribute("data-tab");
@@ -2115,38 +2146,10 @@ function bind() {
     else if (!ST.tarot && !ST.tarotLoading) { drawTarot(false); return; }
     render();
   });
-  const wa = document.getElementById("wish-add"); if (wa) wa.onclick = () => openWishForm(null);
-  document.querySelectorAll("[data-wtoggle]").forEach((b) => b.onclick = () => { const k = b.getAttribute("data-wtoggle"); ST.wishOpen[k] = !ST.wishOpen[k]; render(); });
-  const wall = document.getElementById("wish-all"); if (wall) wall.onclick = () => {
-    const open = wall.textContent === "全部展開"; ST.wishOpen = {};
-    if (open) ST.wishes.forEach((w) => { ST.wishOpen[wishBrand(w)] = true; });
-    render();
-  };
-  document.querySelectorAll("[data-wbuy]").forEach((b) => b.onclick = () => buyWish(b.getAttribute("data-wbuy")));
-  document.querySelectorAll("[data-wedit]").forEach((b) => b.onclick = () => { const w = ST.wishes.find((x) => x.id === b.getAttribute("data-wedit")); if (w) openWishForm(w); });
-  document.querySelectorAll("[data-wdel]").forEach((b) => b.onclick = () => { removeWish(b.getAttribute("data-wdel")); });
   const draw = document.getElementById("draw-card"); if (draw) draw.onclick = () => drawTarot(false);
   const flip = document.getElementById("flip-card"); if (flip) flip.onclick = flipTarot;
   const redraw = document.getElementById("redraw"); if (redraw) redraw.onclick = () => drawTarot(true);
   const tt = document.getElementById("theme-toggle"); if (tt) tt.onclick = toggleTheme;
-  const cq = document.getElementById("col-q");
-  if (cq) {
-    cq.oninput = () => { ST.colQuery = cq.value; drawCol(); };
-    cq.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) cq.blur(); };   // 收起鍵盤看結果
-    document.getElementById("col-clear").onclick = () => { cq.value = ""; ST.colQuery = ""; drawCol(); cq.focus(); };
-    document.getElementById("col-fav").onclick = () => { ST.colFav = !ST.colFav; drawCol(); };
-    const cb = document.getElementById("col-brand"); cb.onchange = () => { ST.colBrand = cb.value; drawCol(); };
-    // 清單會單獨重畫，所以用事件委派，只綁一次
-    document.getElementById("col-list").onclick = (e) => {
-      const b = e.target.closest("button"); if (!b) return;
-      if (b.id === "col-reset") { resetCol(); render(); return; }
-      const d = b.dataset;
-      if (d.copen) { ST.colOpen[d.copen] = !ST.colOpen[d.copen]; drawCol(); refocus("copen", d.copen); }
-      else if (d.cfav) toggleFavorite(d.cfav);
-      else if (d.cedit) { const it = ST.collection.find((c) => c.id === d.cedit); if (it) openEditForm(it); }
-      else if (d.cdel) removeItem(d.cdel);
-    };
-  }
   document.querySelectorAll("[data-facet]").forEach((b) => b.onclick = () => toggleFilter(b.getAttribute("data-facet"), b.getAttribute("data-fkey")));
   const rf = document.getElementById("run-filter"); if (rf) rf.onclick = runFilter;
   const rr = document.getElementById("reroll"); if (rr) rr.onclick = rerollPicks;
