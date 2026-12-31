@@ -1728,7 +1728,6 @@ const WISH_SEED = [
   { id:"ws_abyssae", nameZh:"神秘深淵", name:"Abyssae 33", brand:"L'Artisan Parfumeur", year:"2022", top:["尤加利"], middle:["玫瑰"], base:["開司米酮"], description:"像被水浸潤的潮濕木頭。" },
   { id:"ws_tenebrae", nameZh:"熄燈禮拜", name:"Tenebrae 26", brand:"L'Artisan Parfumeur", year:"2016", top:["乳香樹脂"], middle:["焚香"], base:["雪松"], description:"森林裡煙霧繚繞的焚香。" },
   { id:"ws_muglercologne", nameZh:"青淨", name:"Cologne", brand:"Mugler", year:"2001", top:["佛手柑","橙花油","苦橙葉"], middle:["橙花"], base:["白麝香"], description:"剛洗完澡的皂感。" },
-  { id:"ws_eclat", nameZh:"光韻", name:"Éclat d'Arpège", brand:"Lanvin", year:"", top:["檸檬葉","紫丁香"], middle:["紫藤","綠茶","桃花","牡丹","桂花"], base:["雪松","麝香","琥珀"], description:"清新的花果香。" },
   { id:"ws_potionsset", nameZh:"魔藥系列香氛探索禮盒", name:"Potions & Remedies Discovery Set", brand:"Penhaligon's", year:"2026", top:[], middle:[], base:[], contains:["引擎之聲","幸福之吻","愛之魔藥","靜謐之香","勇氣之水","非凡薄荷"], description:"六款試管，各 2ml。" },
   { id:"ws_lutensset", nameZh:"珍藏版小香水禮盒", name:"Serge Lutens Miniature Set", brand:"Serge Lutens", year:"", top:[], middle:[], base:[], contains:["柏林少女","孤女","八月夜桂花","琥珀君王"], description:"四款沾式小香，各 5ml。" },
   { id:"ws_domrosa", nameZh:"粉色之檳", name:"Dom Rosa", brand:"Les Liquides Imaginaires", year:"2013", top:["香檳","葡萄柚","西洋梨"], middle:["大馬士革玫瑰","丁香","焚香"], base:["雪松","香根草","癒創木"], description:"粉紅香檳與煙燻玫瑰。" },
@@ -1750,7 +1749,7 @@ const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); ret
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
 async function saveWishes() { await store.put({ id: "wishlist", savedAt: 0, _marker: true, value: ST.wishes, gone: ST.wishGone }); }
 // 她在聊天中說不要了的心願：把固定 id 放這裡，裝置上那一筆會被移除一次。之後她自己手動加回來的不受影響。
-const WISH_DROP = ["ws_khamrah"];
+const WISH_DROP = ["ws_khamrah", "ws_eclat"];   // 卡姆拉、光韻
 // 補上 WISH_SEED，並移除已經在收藏裡的款；有變動回傳 true
 function syncWishes() {
   let changed = false;
