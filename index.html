@@ -1695,7 +1695,6 @@ const WISH_SEED = [
   { id:"ws_coachgreen", nameZh:"時尚都會", name:"Coach Green", brand:"Coach", year:"2023", top:["奇異果","佛手柑"], middle:["迷迭香","天竺葵"], base:["苔蘚","雪松"], description:"清爽的綠意果香木質調。" },
   { id:"ws_ombrenoire", nameZh:"黑影", name:"Ombre Noire", brand:"Lalique", year:"2017", top:["薄荷","無花果葉","佛手柑"], middle:["乳香","菸草","肉桂","紙莎草"], base:["雪松","干邑白蘭地","沒藥","東加豆"], description:"煙燻樹脂與酒感，薄荷開場。" },
   { id:"ws_woodsage", nameZh:"鼠尾草與海鹽", name:"Wood Sage & Sea Salt", brand:"Jo Malone", year:"2014", top:["黃葵"], middle:["海鹽"], base:["鼠尾草"], description:"海風與礦物感的木質香。" },
-  { id:"ws_khamrah", nameZh:"卡姆拉", name:"Khamrah", brand:"Lattafa", year:"2022", top:["肉桂","肉豆蔻","佛手柑"], middle:["椰棗","果仁糖","晚香玉"], base:["香草","東加豆","安息香","沒藥","琥珀木","廣藿木"], description:"肉桂與椰棗的美食調，常被拿來和天使之享比較。" },
   { id:"ws_guerlainvetiver", nameZh:"嬌蘭香根草", name:"Vétiver", brand:"Guerlain", year:"", top:["柳橙","佛手柑","檸檬"], middle:["肉豆蔻","胡椒"], base:["香根草","菸草","東加豆"], description:"經典的泥土與菸草香根草。" },
   { id:"ws_burberrylondon", nameZh:"倫敦男性", name:"London for Men", brand:"Burberry", year:"2006", top:["佛手柑","薰衣草","肉桂葉","黑胡椒"], middle:["含羞草","波特酒","皮革"], base:["菸草葉","橡木苔"], description:"波特酒、皮革與菸草的溫暖木質調。" },
   { id:"ws_silversparkle", nameZh:"銀燦", name:"Silver Sparkle", brand:"MITH", year:"2021", top:["醛","芫荽","小黃瓜","杜松子","萊姆","葡萄柚","檸檬"], middle:["香檳","鳶尾花","百合","西洋梨","大黃","玫瑰"], base:["黃葵","橡木苔","檀香","白麝香"], description:"香檳氣泡般的清新柑橘。" },
@@ -1729,9 +1728,15 @@ const WISH_SEED = [
 const sameText = (a, b) => { const x = String(a || "").trim().toLowerCase(); return !!x && x === String(b || "").trim().toLowerCase(); };
 const samePerfume = (a, b) => sameText(a.nameZh, b.nameZh) || (sameText(a.name, b.name) && sameText(a.brand, b.brand));
 async function saveWishes() { await store.put({ id: "wishlist", savedAt: 0, _marker: true, value: ST.wishes, gone: ST.wishGone }); }
+// 她在聊天中說不要了的心願：把固定 id 放這裡，裝置上那一筆會被移除一次。之後她自己手動加回來的不受影響。
+const WISH_DROP = ["ws_khamrah"];
 // 補上 WISH_SEED，並移除已經在收藏裡的款；有變動回傳 true
 function syncWishes() {
   let changed = false;
+  for (const id of WISH_DROP) {
+    if (ST.wishGone.indexOf(id) >= 0) continue;
+    ST.wishes = ST.wishes.filter((x) => x.id !== id); ST.wishGone.push(id); changed = true;
+  }
   for (const w of WISH_SEED) {
     const cur = w.oldZh && ST.wishes.find((x) => x.id === w.id && x.nameZh === w.oldZh);
     if (cur) { cur.nameZh = w.nameZh; changed = true; }
