@@ -209,6 +209,7 @@
   .col-detail { padding: 0 0 14px; }
   .col-detail .c-desc { font-size: 13px; line-height: 1.6; margin: 0; }
   .col-detail .pill { font-size: 12px; }
+  .spray { font-size: 13px; font-weight: 600; color: var(--gold-text); margin-top: 3px; }
   .col-meta { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
   .col-acts { display: flex; justify-content: space-between; margin-top: 12px; }
   .col-acts .lucky-btn { min-height: 44px; min-width: 76px; }
@@ -906,6 +907,27 @@ function sizeOf(p) {
   const key = (x) => String(x || "").replace(/（[^）]*）/g, "").trim();
   return SIZE_PROFILE[key(p.nameZh)] || SIZE_PROFILE[key(p.libZh)] || "";
 }
+// 建議噴幾下：依網路香評的擴散與留香、濃度估的，數字是起始次數（1 → 1～2 下）。她噴過覺得太多太少就照她說的改。
+// 針管一下的量少，自動多一下。織品噴霧、身體噴霧不給次數。
+const SPRAY_GROUPS = {
+  1: ["曠野之心淬鍊香精","松林遠岸","公牛","壁爐火光"],
+  2: ["犀牛","公鹿","英雄神話男性香精","摯愛男性香精","時尚鉑金","Roberto Cavalli 女性淡香精","租賃心臟","妄聽症","失語症","Mystery for Him","Club de Nuit Sillage","北國雪松精粹","Miss Dior 香氛","Chloé 同名女性淡香精","黑澤"],
+  3: ["狐狸","獵犬","羚羊","冥府之路彼岸花","狂戀苦艾","過度換氣","未付思緒","雪盲症","島嶼青蕨","檀道","茶之外","Green Sandalwood","001 男性淡香精","自信無界","重構本我","藍色男性淡香精","玫瑰金漾 綻放喜悅","北釋洋流","鈴蘭","黎深·霽雪來信","荒蕪果實","奇蹟天光","一生之鹽","傾城之魅運動","黑澤運動版","黑胡桃木"],
+  4: ["甦醒森林","英國梨與小蒼蘭","Pure","Savon","柑橘綠茶","白茶","No.39 Robe White","晶豔","慵懶早晨","玫瑰之水","淘氣大野狼","紳藍時尚"],
+};
+const SPRAY_PROFILE = {};
+Object.keys(SPRAY_GROUPS).forEach((k) => SPRAY_GROUPS[k].forEach((n) => { SPRAY_PROFILE[n] = Number(k); }));
+const SPRAY_BY_CONC = { "香精": 2, "淡香精": 3, "淡香水": 3, "古龍水": 4 };   // 沒標的款用濃度估
+function sprayOf(p) {
+  const conc = concOf(p);
+  if (/噴霧$/.test(conc)) return "";
+  const key = (x) => String(x || "").replace(/（[^）]*）/g, "").trim();
+  let n = SPRAY_PROFILE[key(p.nameZh)] || SPRAY_PROFILE[key(p.libZh)] || SPRAY_BY_CONC[conc] || 0;
+  if (!n) return "";
+  if (sizeOf(p) === "針管") n += 1;
+  return "噴 " + n + "～" + (n + 1) + " 下";
+}
+const sprayHTML = (p) => sprayOf(p) ? '<div class="spray">建議' + sprayOf(p) + '</div>' : '';
 // 名字下面那行：濃度，針管和小香才加註（正裝是常態，只在展開後顯示）
 function specOf(p) {
   const z = sizeOf(p);
@@ -1958,7 +1980,7 @@ function colRowHTML(p) {
   const sub = [specOf(p), p.name && p.name !== p.nameZh ? p.name : ""].filter(Boolean).map(esc).join(" · ");
   return '<div class="col-row" data-crow="' + id + '"><div class="col-line"><button class="col-open" data-copen="' + id + '" aria-expanded="' + open + '"><span><span class="c-name">' + esc(p.nameZh || p.name) + '</span>' + (sub ? '<span class="col-orig">' + sub + '</span>' : '') + '</span>' + IC.chevron() + '</button>' +
     '<button class="col-heart" data-cfav="' + id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? '取消最愛：' : '加入最愛：') + esc(p.nameZh || p.name) + '">' + IC.heart(18, "currentColor") + '</button></div>' +
-    (open ? '<div class="col-detail">' + (p.year || sizeOf(p) ? '<p class="col-meta">' + [p.year ? esc(p.year) + ' 年' : '', esc(sizeOf(p))].filter(Boolean).join(' · ') + '</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
+    (open ? '<div class="col-detail">' + (p.year || sizeOf(p) || sprayOf(p) ? '<p class="col-meta">' + [p.year ? esc(p.year) + ' 年' : '', esc(sizeOf(p)), sprayOf(p)].filter(Boolean).join(' · ') + '</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
       '<div class="col-acts"><button class="lucky-btn" data-cedit="' + id + '">編輯</button><button class="lucky-btn danger" data-cdel="' + id + '">刪除</button></div></div>' : '') + '</div>';
 }
 function wishRowHTML(w) {
@@ -2051,7 +2073,7 @@ function render() {
         const p = r.perfume;
         const why = r.reasons.length ? '<div class="rec-hits">符合：' + r.reasons.map((m) => '<span class="hit-pill">' + esc(m) + '</span>').join("") + '</div>' : "";
         const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-        return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + why + pyramidHTML(p.notes, true) + '</div></div>';
+        return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + sprayHTML(p) + why + pyramidHTML(p.notes, true) + '</div></div>';
       }).join("");
       const more = !fr.isSearch && fr.list.length > PICK_N;
       resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring && !fr.isSearch ? ' 為你推薦' : ' 搜尋結果') + '</span></div>' + rows +
@@ -2109,7 +2131,7 @@ function render() {
       let pf = '<div class="hint">收藏裡還沒有適合的香水。</div>';
       if (p) {
         const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-        pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
+        pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + sprayHTML(p) + pyramidHTML(p.notes, true) + '</div>';
       }
       const src = "";
       body = '<div class="tarot-result"><div class="tarot-card front' + (t.reversed ? ' reversed' : '') + '">' +
@@ -2144,7 +2166,7 @@ function render() {
         let pf = '<div class="hint">收藏裡還沒有適合的香水。</div>';
         if (p) {
           const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-          pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
+          pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + sprayHTML(p) + pyramidHTML(p.notes, true) + '</div>';
         }
         body = '<div class="tarot-result"><div class="tarot-card front">' +
           '<div class="astro-glyph">' + mz.glyph + '</div>' +
