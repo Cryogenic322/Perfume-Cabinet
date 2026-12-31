@@ -953,7 +953,7 @@ const SLEEP_PROFILE = {
   "公牛":0.1,
 };
 // 使用者試過、不喜歡的款（中文名）：留在收藏裡，但不會被推薦或抽成幸運香水；用搜尋仍找得到。
-const DISLIKED_ZH = new Set(["荒蕪果實","柑橘綠茶"]);
+const DISLIKED_ZH = new Set(["荒蕪果實","柑橘綠茶","英國梨與小蒼蘭"]);
 const isDisliked = (p) => DISLIKED_ZH.has(String(p.nameZh || "").trim());
 // 不主動推薦：她不喜歡的，和名字標著「預購中」還沒到貨的
 const noPick = (p) => isDisliked(p) || String(p.nameZh || "").indexOf("預購中") >= 0;
