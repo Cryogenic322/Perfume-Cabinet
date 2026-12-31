@@ -132,28 +132,15 @@
   .hit-pill { font-size: 11px; padding: 1px 8px; border-radius: 999px; background: rgba(201,168,92,0.12); border: 1px solid rgba(201,168,92,0.3); color: var(--gold-text-2); }
   .rl-side { flex-shrink: 0; }
 
-  .col-head { margin: 44px auto 16px; display: flex; align-items: baseline; gap: 10px; padding-top: 24px; border-top: 1px solid var(--border-2); cursor: pointer; }
   .col-arrow { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--gold-text-2); align-self: center; }
-  .col-title { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; font-size: 24px; font-weight: 700; color: var(--text-strong); }
-  .count { font-size: 12px; color: var(--text-count); background: var(--border-2); border-radius: 999px; padding: 2px 9px; }
   .empty { text-align: center; color: var(--muted-2); font-size: 14px; padding: 40px 0; }
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .card { position: relative; background: var(--glass-2); border: 1px solid var(--border-2); border-top-color: rgba(224,192,120,0.22); border-radius: 16px; padding: 12px; box-shadow: 0 10px 36px var(--sh-b); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .18s, box-shadow .18s, border-color .18s; }
-  .card:hover { transform: translateY(-2px); border-color: rgba(224,192,120,0.35); box-shadow: 0 16px 46px var(--sh-c); }
-  .card-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 12px; z-index: 2; }
-  .icon-btn { border: 1px solid var(--border); background: var(--iconbtn-bg); border-radius: 8px; padding: 0; width: 32px; height: 32px; align-items: center; justify-content: center; position: relative; cursor: pointer; color: var(--muted); box-shadow: 0 1px 3px var(--sh-a); display: inline-flex; }
-  .icon-btn.danger { color: var(--danger); }
   /* 看起來小、按得到的範圍有 44px */
-  .icon-btn::after { content: ""; position: absolute; inset: -7px; }
   .wish-acts .lucky-btn, .weather-x { position: relative; }
   .wish-acts .lucky-btn::after { content: ""; position: absolute; inset: -6px 0; }
   .weather-x::after { content: ""; position: absolute; inset: -10px; }
   .close::after { content: ""; position: absolute; inset: -9px; }
-  .card-img { width: 100%; height: 72px; border-radius: 10px; overflow: hidden; background: var(--border-faint); border: 1px solid var(--border); margin-bottom: 9px; display: flex; align-items: center; justify-content: center; }
-  .c-brand { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted-2); }
   .c-name { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; color: var(--text-strong); }
-  .c-orig { font-size: 10.5px; font-style: italic; color: var(--muted); margin-top: 1px; }
   .c-desc { font-size: 11px; font-weight: 500; color: var(--text-desc); margin: 6px 0 0; line-height: 1.45; }
 
   .pyramid { margin-top: 10px; display: flex; flex-direction: column; gap: 7px; }
@@ -179,32 +166,65 @@
   .save-btn { font-weight: 700; margin-top: 14px; width: 100%; border: 1px solid rgba(224,192,120,0.7); background: linear-gradient(180deg, #E2C77E 0%, #C79E4F 55%, #B58C3E 100%); color: #221A0C; font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 12px; border-radius: 11px; cursor: pointer; box-shadow: 0 6px 22px rgba(201,168,92,0.2), inset 0 1px 0 rgba(255,244,214,0.55); transition: transform .18s, box-shadow .18s; }
   .save-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(201,168,92,0.28), inset 0 1px 0 rgba(255,244,214,0.55); }
 
-  @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 540px) { .grid { gap: 10px; } .card { padding: 10px; } .c-name { font-size: 15px; } .card-img { height: 60px; } .card-img svg { display: none; }
-    .card-actions { top: 10px; left: 10px; right: 10px; height: 60px; padding: 0 8px; gap: 0; align-items: center; justify-content: space-between; } .icon-btn { width: 36px; height: 36px; } .icon-btn::after { inset: -5px; } .icon-btn svg { width: 16px; height: 16px; } }
-
   /* 手機效能優化：即時毛玻璃在手機 GPU 上太重，改用純半透明底（視覺近似，大幅省效能） */
   @media (hover: none), (max-width: 900px) {
-    .card, .panel, .fchip, .tab-btn, .input, .theme-toggle, .modal, .tarot-card.back, .icon-btn {
+    .panel, .fchip, .tab-btn, .input, .theme-toggle, .modal, .tarot-card.back {
       backdrop-filter: none !important;
       -webkit-backdrop-filter: none !important;
     }
     /* 卡片與面板略為加不透明，補回失去模糊後的可讀性 */
-    body:not(.dark) .card, body:not(.dark) .panel { background: rgba(250,247,240,0.92); }
-    body.dark .card, body.dark .panel { background: rgba(26,23,25,0.9); }
+    body:not(.dark) .panel { background: rgba(250,247,240,0.92); }
+    body.dark .panel { background: rgba(26,23,25,0.9); }
     body:not(.dark) .fchip, body:not(.dark) .tab-btn, body:not(.dark) .input { background: rgba(250,247,240,0.8); }
     body.dark .fchip, body.dark .tab-btn, body.dark .input { background: rgba(30,26,29,0.78); }
     /* 動畫用 GPU 合成，避免手機掉格 */
     .tarot-card.back, .tarot-result .tarot-card.front { will-change: transform; transform: translateZ(0); }
-    .card { will-change: auto; }
   }
-  .card .pill { font-size: 10px; padding: 1px 7px; }
-  .card .tier-label { font-size: 13px; }
-  .card .pyramid { gap: 5px; margin-top: 8px; }
+  /* 我的收藏：一支一列，點了才展開 */
+  .col-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .col-top .btn-add { padding: 0 16px; min-height: 44px; }
+  .col-search { position: relative; margin-top: 14px; }
+  .col-search .input { height: 46px; font-size: 16px; padding: 0 46px 0 14px; border-radius: 12px; -webkit-appearance: none; appearance: none; }
+  .col-search .input::-webkit-search-cancel-button { display: none; }
+  .col-clear { position: absolute; top: 1px; right: 1px; width: 44px; height: 44px; border: none; background: none; color: var(--muted); cursor: pointer; display: none; align-items: center; justify-content: center; }
+  .col-search.has .col-clear { display: flex; }
+  .col-bar { display: flex; gap: 8px; margin-top: 8px; }
+  .col-fav { flex: none; min-height: 44px; padding: 0 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--glass-3); color: var(--text-chip); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  .col-fav[aria-pressed="true"] { border-color: rgba(188,100,116,0.6); background: rgba(188,100,116,0.14); color: var(--rose); }
+  .col-pick { position: relative; flex: 1; min-width: 0; }
+  .col-pick .input { height: 44px; font-size: 16px; padding: 0 34px 0 14px; border-radius: 12px; -webkit-appearance: none; appearance: none; text-overflow: ellipsis; cursor: pointer; }
+  .col-pick svg { position: absolute; right: 13px; top: 15px; pointer-events: none; color: var(--muted); }
+  .col-n { font-size: 13px; color: var(--muted); }
+  .col-n:not(:empty) { margin-top: 12px; }
+  .col-group { margin-top: 20px; }
+  .col-group .brand-head { margin: 0 0 2px; }
+  .col-group .brand-name { font-size: 16px; letter-spacing: 0.3px; }
+  .col-row { border-bottom: 1px solid var(--border-2); }
+  .col-row:last-child { border-bottom: none; }
+  .col-line { display: flex; align-items: center; }
+  .col-open { flex: 1; min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 7px 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  .col-open > span { flex: 1; min-width: 0; }
+  .col-open svg { flex: none; color: var(--muted-4); transition: transform .18s; }
+  .col-open[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .col-open .c-name { display: block; margin: 0; font-size: 17px; line-height: 1.3; }
+  .col-orig { display: block; font-size: 12px; line-height: 1.4; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .col-open[aria-expanded="true"] .col-orig { white-space: normal; }
+  .col-heart { flex: none; width: 44px; height: 44px; margin-right: -12px; border: none; background: none; padding: 0; color: var(--muted-4); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .col-heart[aria-pressed="true"] { color: var(--rose); }
+  .col-heart[aria-pressed="true"] svg, .col-fav[aria-pressed="true"] svg { fill: currentColor; }
+  .col-detail { padding: 0 0 14px; }
+  .col-detail .c-desc { font-size: 13px; line-height: 1.6; margin: 0; }
+  .col-detail .pill { font-size: 12px; }
+  .col-meta { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+  .col-acts { display: flex; justify-content: space-between; margin-top: 12px; }
+  .col-acts .lucky-btn { min-height: 44px; min-width: 76px; }
+  .col-acts .danger { color: var(--danger); }
 
   .tab-nav { display: flex; gap: 8px; margin-top: 18px; }
   .tab-btn { flex: 1; border: 1px solid var(--border-2); background: var(--glass-2); color: var(--muted); font-size: 14px; font-weight: 600; letter-spacing: 0.3px; padding: 13px; border-radius: 12px; cursor: pointer; transition: all .18s; }
-  @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 12px 3px; letter-spacing: 0; } }
+  .tab-btn { white-space: nowrap; }
+  @media (max-width: 480px) { .tab-nav { gap: 6px; } .tab-btn { font-size: 12.5px; padding: 13px 0; letter-spacing: 0; } }
+  @media (max-width: 350px) { .tab-nav { gap: 4px; } .tab-btn { font-size: 11.5px; } }
   .wish-group { border-bottom: 1px solid var(--border-2); }
   .wish-toggle { display: block; width: 100%; padding: 13px 0; background: none; border: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
   .wish-toggle .brand-head { margin: 0; }
@@ -277,13 +297,6 @@
   .fchip:hover { border-color: rgba(201,168,92,0.45); }
   .fchip.on { border-color: rgba(201,168,92,0.7); background: linear-gradient(180deg, rgba(201,168,92,0.2), rgba(201,168,92,0.1)); color: var(--gold-text); font-weight: 600; box-shadow: inset 0 1px 0 rgba(255,244,214,0.12); }
 
-  .brand-group { margin-bottom: 30px; }
-  .col-brand-bar { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 20px; }
-  .fav-chip { display: inline-flex; align-items: center; gap: 5px; }
-  .fav-chip.on { border-color: rgba(188,100,116,0.6) !important; background: rgba(188,100,116,0.14) !important; color: #A94F60 !important; }
-  .fav-n { font-size: 10px; opacity: .8; }
-  .icon-btn.fav-on { border-color: rgba(188,100,116,0.5); }
-  .icon-btn svg { display: block; }
   .brand-head { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
   .brand-name { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; font-size: 20px; font-weight: 700; color: var(--gold-text); letter-spacing: 0.5px; }
   .brand-count { font-size: 11px; color: var(--muted); background: var(--border-soft); border-radius: 999px; padding: 1px 8px; }
@@ -308,7 +321,7 @@
   .toast.on { opacity: 1; transform: none; visibility: visible; }
   .toast-msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .toast-undo { flex: none; min-width: 64px; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: transparent; color: #E8C878; font: inherit; font-weight: 700; cursor: pointer; }
-  .theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 60; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(28,24,22,0.2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(20,15,10,0.25); transition: transform .15s, background .3s; }
+  .theme-toggle { position: absolute; top: 14px; right: 14px; z-index: 60; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(28,24,22,0.2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(20,15,10,0.25); transition: transform .15s, background .3s; }
   .theme-toggle:hover { background: rgba(28,24,22,0.38); }
   .theme-toggle:hover { transform: translateY(-1px); }
   .ink-bg::after {
@@ -328,8 +341,8 @@
   body.dark .ink-bg path[stroke="#8E8475"] { stroke: #443E4A; }
   .ink-bg path { transition: stroke .45s ease; }
   body { transition: background-color .45s ease, color .35s ease; }
-  h1.title, .subtitle, .kicker, .w-title, .w-sub, .col-title, .brand-name, .rl-title, .c-name, .c-orig, .c-brand, .c-desc, .rl-brand, .tarot-name, .tarot-oracle, .tarot-fortune, .footer-text, .f-sect-title, .hint { transition: color .35s ease; }
-  body, .panel, .card, .modal, .input, .fchip, .tab-btn { transition: background .3s, color .3s, border-color .3s; }
+  h1.title, .subtitle, .kicker, .w-title, .w-sub, .brand-name, .rl-title, .c-name, .col-orig, .c-desc, .rl-brand, .tarot-name, .tarot-oracle, .tarot-fortune, .footer-text, .f-sect-title, .hint { transition: color .35s ease; }
+  body, .panel, .modal, .input, .fchip, .tab-btn { transition: background .3s, color .3s, border-color .3s; }
 </style>
 <script src="astronomy.min.js"></script>
 <script src="https://js.puter.com/v2/"></script>
@@ -645,9 +658,8 @@ const IC = {
   droplet: (sz=24,c="#C9A85C",sw=1.2) => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>',
   plus: (sz=17,c="#1A1424") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
   x: (sz=18,c="#8D8478") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
-  trash: (sz=13,c="#9C5C5C") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
-  pencil: (sz=13,c="#8D8478") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>',
   sparkles: (sz=11,c="#C9A85C") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L19.5 11l-5.6 2.2L12 19l-1.9-5.8L4.5 11l5.6-2.2z"/></svg>',
+  chevron: (sz=14) => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
   heart: (sz=15,c="#BC6474",fill="none") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="'+fill+'" stroke="'+c+'" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21.2l7.7-7.7 1.1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
   moon: (sz=17,c="#FFFFFF") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
   sun: (sz=17,c="#FFFFFF") => '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 24 24" fill="none" stroke="'+c+'" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><line x1="12" y1="2" x2="12" y2="4.6"/><line x1="12" y1="19.4" x2="12" y2="22"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="2" y1="12" x2="4.6" y2="12"/><line x1="19.4" y1="12" x2="22" y2="12"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>',
@@ -663,13 +675,12 @@ const ST = {
   searchText: "",
   avoidText: "",
   filterResult: null,
-  collectionCollapsed: true,
-  collectionBrand: null,
+  colQuery: "", colBrand: "", colFav: false, colOpen: {},   // 我的收藏：搜尋、品牌、只看最愛、展開的款（都不記憶）
   deletedKeys: [],
   wishes: [], wishGone: [], wishOpen: {},   // 心願單
   formTarget: "collection",                 // 表單存到 "collection" | "wish"
   theme: "light",
-  tab: "filter",          // "filter" | "tarot" | "wish"
+  tab: "filter",          // "filter" | "tarot" | "col" | "wish"
   tarot: null,            // { card, perfume, oracle, flipped }
   tarotLoading: false,
   tarotTopic: "overall",  // 塔羅想看的主題
@@ -1594,7 +1605,12 @@ async function toggleFavorite(id) {
   if (!item) return;
   item.favorite = !item.favorite;
   try { await store.put(item); } catch (e) {}
-  render();
+  drawCol(); refocus("cfav", id);
+  // 只看最愛時取消愛心，那一列會馬上消失，給她復原
+  if (ST.colFav && !item.favorite) showToast("「" + (item.nameZh || item.name) + "」已移出最愛", async () => {
+    const it = ST.collection.find((c) => c.id === id); if (!it) return;
+    it.favorite = true; await store.put(it);
+  });
 }
 
 // ── 心願單 ────────────────────────────────────────────
@@ -1771,6 +1787,7 @@ async function saveForm() {
     try { await saveWishes(); } catch (e) { ST.wishes = before; ST.formError = "儲存失敗，請再試一次。"; render(); return; }
     ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishOpen[wishBrand(base)] = true; render(); return;
   }
+  let added = null;
   try {
     if (ST.editingId) {
       const existing = ST.collection.find((c) => c.id === ST.editingId) || {};
@@ -1783,9 +1800,15 @@ async function saveForm() {
       const entry = Object.assign({ id: "p_" + Date.now(), savedAt: Date.now() }, base);
       await store.put(entry);
       ST.collection = [entry].concat(ST.collection);
+      resetCol(); ST.colOpen[entry.id] = true; added = entry;   // 清掉篩選，讓她看到剛加的這款
     }
     if (syncWishes()) { try { await saveWishes(); } catch (e) {} }
     ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; render();
+    if (added) {
+      const row = [...document.querySelectorAll("[data-crow]")].find((x) => x.dataset.crow === added.id);
+      if (row) row.scrollIntoView({ block: "center" });
+      showToast("已加入「" + added.nameZh + "」");
+    }
   } catch (e) { ST.formError = "儲存失敗，請再試一次。"; render(); }
 }
 async function removeItem(id) {
@@ -1831,47 +1854,68 @@ function pyramidHTML(notes, compact) {
   return '<div class="pyramid">' + rows + '</div>';
 }
 
+// ── 我的收藏（分頁）──────────────────────────────────
+// 搜尋、品牌、最愛三個條件同時成立才列出。關鍵字的比對方式和「今天該擦哪一瓶」的搜尋相同，另外也比對濃度。
+function colFiltered() {
+  const terms = String(ST.colQuery || "").toLowerCase().split(/[、,，\s]+/).filter(Boolean);
+  return ST.collection.filter((p) => {
+    if (ST.colFav && !p.favorite) return false;
+    if (ST.colBrand && (p.brand || "未分類") !== ST.colBrand) return false;
+    if (!terms.length) return true;
+    const hay = [p.nameZh, p.name, p.brand, allNotesOf(p), p.description, concOf(p)].join(" ").toLowerCase();
+    return terms.every((t) => hay.indexOf(t) >= 0);
+  });
+}
+function colRowHTML(p) {
+  const id = esc(p.id), open = !!ST.colOpen[p.id], fav = !!p.favorite;
+  const sub = [concOf(p), p.name && p.name !== p.nameZh ? p.name : ""].filter(Boolean).map(esc).join(" · ");
+  return '<div class="col-row" data-crow="' + id + '"><div class="col-line"><button class="col-open" data-copen="' + id + '" aria-expanded="' + open + '"><span><span class="c-name">' + esc(p.nameZh || p.name) + '</span>' + (sub ? '<span class="col-orig">' + sub + '</span>' : '') + '</span>' + IC.chevron() + '</button>' +
+    '<button class="col-heart" data-cfav="' + id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? '取消最愛：' : '加入最愛：') + esc(p.nameZh || p.name) + '">' + IC.heart(18, "currentColor") + '</button></div>' +
+    (open ? '<div class="col-detail">' + (p.year ? '<p class="col-meta">' + esc(p.year) + ' 年</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
+      '<div class="col-acts"><button class="lucky-btn" data-cedit="' + id + '">編輯</button><button class="lucky-btn danger" data-cdel="' + id + '">刪除</button></div></div>' : '') + '</div>';
+}
+function colListHTML(list) {
+  if (ST.loading) return '<div class="empty">' + IC.spinner(20) + '</div>';
+  if (!ST.collection.length) return '<div class="empty">收藏室還是空的。按上方「新增」開始建立。</div>';
+  if (!list.length) return ST.colFav && !ST.collection.some((p) => p.favorite)
+    ? '<div class="empty">還沒有最愛。點香水右邊的愛心，就會出現在這裡。</div>'
+    : '<div class="empty">沒有符合的香水。<br><button class="lucky-btn" id="col-reset" style="margin-top:14px;min-height:44px">清除條件</button></div>';
+  // 依品牌分組，品牌依名稱排序；同品牌內新加入的在前
+  const groups = {};
+  list.forEach((p) => { const b = p.brand || "未分類"; (groups[b] = groups[b] || []).push(p); });
+  return Object.keys(groups).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) =>
+    '<div class="col-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span>' + (groups[b].length > 1 ? '<span class="brand-count">' + groups[b].length + '</span>' : '') + '<span class="brand-line"></span></div>' + groups[b].map(colRowHTML).join("") + '</div>').join("");
+}
+function colCountText(list) { return (ST.colQuery.trim() || ST.colBrand || ST.colFav) && list.length ? "找到 " + list.length + " 支" : ""; }
+// 只重畫清單，不動搜尋欄：重建輸入框會打斷注音選字，也會收起鍵盤
+function drawCol() {
+  const box = document.getElementById("col-list"); if (!box) return;
+  const list = colFiltered();
+  box.innerHTML = colListHTML(list);
+  document.getElementById("col-n").textContent = colCountText(list);
+  document.getElementById("col-fav").setAttribute("aria-pressed", String(ST.colFav));
+  document.querySelector(".col-search").classList.toggle("has", !!ST.colQuery);
+}
+// 重畫後把焦點還給剛才按的按鈕，鍵盤與旁白操作才不會跳掉
+function refocus(key, id) {
+  const el = [...document.querySelectorAll("[data-" + key + "]")].find((x) => x.dataset[key] === id);
+  if (el) el.focus({ preventScroll: true });
+}
+function resetCol() { ST.colQuery = ""; ST.colBrand = ""; ST.colFav = false; }
+function colPanelHTML() {
+  const count = {};
+  ST.collection.forEach((p) => { const b = p.brand || "未分類"; count[b] = (count[b] || 0) + 1; });
+  if (ST.colBrand && !count[ST.colBrand]) ST.colBrand = "";   // 這個品牌已經沒有香水了，回到全部
+  const list = colFiltered();
+  const opts = Object.keys(count).sort((a, b) => a.localeCompare(b, "zh-Hant")).map((b) => '<option value="' + esc(b) + '"' + (ST.colBrand === b ? ' selected' : '') + '>' + esc(b) + '（' + count[b] + '）</option>').join("");
+  return '<div class="narrow panel"><div class="col-top"><div class="w-title">我的收藏' + (ST.collection.length ? ' <span class="brand-count">' + ST.collection.length + '</span>' : '') + '</div><button class="btn-add" id="add-btn">' + IC.plus(16) + ' 新增</button></div>' +
+    '<div class="col-search' + (ST.colQuery ? ' has' : '') + '"><input class="input" id="col-q" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" aria-label="搜尋我的收藏" placeholder="搜尋名稱、品牌、香調" value="' + esc(ST.colQuery) + '"><button class="col-clear" id="col-clear" aria-label="清除搜尋">' + IC.x(16, "currentColor") + '</button></div>' +
+    '<div class="col-bar"><button class="col-fav" id="col-fav" aria-pressed="' + ST.colFav + '">' + IC.heart(15, "currentColor") + ' 最愛</button><div class="col-pick"><select class="input" id="col-brand" aria-label="只看某個品牌"><option value="">全部品牌</option>' + opts + '</select>' + IC.chevron() + '</div></div>' +
+    '<div class="col-n" id="col-n" aria-live="polite">' + colCountText(list) + '</div><div id="col-list">' + colListHTML(list) + '</div></div>';
+}
+
 function render() {
   if (ST.showForm) hideToast();
-  let listHTML;
-  if (ST.loading) listHTML = '<div class="empty">' + IC.spinner(20) + '</div>';
-  else if (!ST.collection.length) listHTML = '<div class="empty">收藏室還是空的。點上方「新增香水」開始建立。</div>';
-  else {
-    // 依品牌分組（品牌依名稱排序；同品牌內依新增時間新→舊）
-    const groups = {};
-    ST.collection.forEach((item) => {
-      const b = item.brand || "未分類";
-      (groups[b] = groups[b] || []).push(item);
-    });
-    const brandNames = Object.keys(groups).sort((a, b) => a.localeCompare(b, "zh-Hant"));
-    const favItems = ST.collection.filter((x) => x.favorite);
-    // 只看某品牌：品牌已不存在（刪光）時自動回到全部
-    if (ST.collectionBrand && ST.collectionBrand !== "__fav__" && !groups[ST.collectionBrand]) ST.collectionBrand = null;
-    if (ST.collectionBrand === "__fav__" && !favItems.length) ST.collectionBrand = null;
-    const favChip = '<button class="fchip fav-chip' + (ST.collectionBrand === "__fav__" ? ' on' : '') + '" data-colbrand="__fav__">' + IC.heart(12, ST.collectionBrand === "__fav__" ? "#BC6474" : "currentColor", ST.collectionBrand === "__fav__" ? "#BC6474" : "none") + ' 我的最愛' + (favItems.length ? ' <span class="fav-n">' + favItems.length + '</span>' : '') + '</button>';
-    const selector = '<div class="col-brand-bar"><button class="fchip' + (!ST.collectionBrand ? ' on' : '') + '" data-colbrand="">全部</button>' + favChip +
-      brandNames.map((b) => '<button class="fchip' + (ST.collectionBrand === b ? ' on' : '') + '" data-colbrand="' + esc(b) + '">' + esc(b) + '</button>').join("") + '</div>';
-    const shownBrands = (ST.collectionBrand && ST.collectionBrand !== "__fav__") ? [ST.collectionBrand] : brandNames;
-    const cardHTML = (item) => {
-      const desc = item.description ? '<p class="c-desc">' + esc(item.description) + '</p>' : "";
-      const fav = !!item.favorite;
-      return '<div class="card"><div class="card-actions"><button class="icon-btn' + (fav ? ' fav-on' : '') + '" data-fav="' + item.id + '" title="' + (fav ? '取消我的最愛' : '加入我的最愛') + '">' + IC.heart(13, fav ? "#BC6474" : "currentColor", fav ? "#BC6474" : "none") + '</button><button class="icon-btn" data-edit="' + item.id + '">' + IC.pencil() + '</button><button class="icon-btn danger" data-del="' + item.id + '">' + IC.trash() + '</button></div>' +
-        '<div class="card-img">' + IC.droplet(24) + '</div>' +
-        '<div class="c-brand">' + esc(item.brand || "—") + (item.year ? ' · ' + esc(item.year) : '') + (concOf(item) ? ' · ' + esc(concOf(item)) : '') + '</div>' +
-        '<div class="c-name">' + esc(item.nameZh) + '</div><div class="c-orig">' + esc(item.name) + '</div>' + desc + pyramidHTML(item.notes, true) + '</div>';
-    };
-    if (ST.collectionBrand === "__fav__") {
-      listHTML = selector + (favItems.length
-        ? '<div class="brand-group"><div class="brand-head"><span class="brand-name">我的最愛</span><span class="brand-count">' + favItems.length + '</span><span class="brand-line"></span></div><div class="grid">' + favItems.map(cardHTML).join("") + '</div></div>'
-        : '<div class="empty">還沒有標記任何最愛。點卡片右上的愛心，收藏你用過喜歡的香水。</div>');
-    } else {
-    listHTML = selector + shownBrands.map((b) => {
-      return '<div class="brand-group"><div class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + groups[b].length + '</span><span class="brand-line"></span></div>' +
-        '<div class="grid">' + groups[b].map(cardHTML).join("") + '</div></div>';
-    }).join("");
-    }
-  }
-
   let modalHTML = "";
   if (ST.showForm) {
     const f = ST.form;
@@ -2035,19 +2079,17 @@ function render() {
 
   const tabNav =
     '<div class="narrow tab-nav">' +
-    '<button class="tab-btn' + (ST.tab === "filter" ? ' on' : '') + '" data-tab="filter">今天該擦哪一瓶？</button>' +
-    '<button class="tab-btn' + (ST.tab === "tarot" ? ' on' : '') + '" data-tab="tarot">本日幸運香水</button>' +
+    '<button class="tab-btn' + (ST.tab === "filter" ? ' on' : '') + '" data-tab="filter">今天擦哪瓶</button>' +
+    '<button class="tab-btn' + (ST.tab === "tarot" ? ' on' : '') + '" data-tab="tarot">幸運香水</button>' +
+    '<button class="tab-btn' + (ST.tab === "col" ? ' on' : '') + '" data-tab="col">我的收藏</button>' +
     '<button class="tab-btn' + (ST.tab === "wish" ? ' on' : '') + '" data-tab="wish">心願單</button>' +
     '</div>';
 
   document.getElementById("app").innerHTML =
     '<button class="theme-toggle" id="theme-toggle" title="切換深淺模式">' + (ST.theme === "dark" ? IC.sun() : IC.moon()) + '</button>' +
     '<header class="narrow" style="margin-bottom:24px"><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px">' + IC.droplet(18,"#C9A85C",1.5) + '<span class="kicker">香水收藏室</span></div><h1 class="title">The <em>Perfume</em> Cabinet</h1><p class="subtitle">記錄你的香水，依季節、香調、心情挑出最適合的幾款。</p><div class="gold-rule"><span>✦</span></div></header>' +
-    '<div class="narrow"><button class="btn-add" id="add-btn">' + IC.plus(17) + ' 新增香水</button></div>' +
     tabNav +
-    (ST.tab === "filter" ? filterPanel : ST.tab === "wish" ? wishPanel : tarotPanel) +
-    '<div class="wide col-head" id="col-toggle"><span class="col-title">我的收藏</span><span class="count">' + ST.collection.length + '</span><span class="col-arrow">' + (ST.collectionCollapsed ? '展開 ▼' : '收起 ▲') + '</span></div>' +
-    (ST.collectionCollapsed ? '' : '<div class="wide">' + listHTML + '</div>') +
+    (ST.tab === "filter" ? filterPanel : ST.tab === "col" ? colPanelHTML() : ST.tab === "wish" ? wishPanel : tarotPanel) +
     '<footer class="footer"><div class="footer-rule"><span>✦</span></div><div class="footer-text">©2026 Cryogenically</div></footer>' +
     modalHTML;
 
@@ -2057,6 +2099,7 @@ function render() {
 function bind() {
   const add = document.getElementById("add-btn"); if (add) add.onclick = openAddForm;
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
+    syncFilterInputs();   // 換分頁時留住還沒按搜尋的文字
     ST.tab = b.getAttribute("data-tab");
     if (ST.tab === "tarot" && ST.luckyMode === "astro") ensureAstro();
     else if (ST.tab === "tarot" && !ST.tarot && !ST.tarotLoading) { drawTarot(false); return; }
@@ -2086,9 +2129,24 @@ function bind() {
   const flip = document.getElementById("flip-card"); if (flip) flip.onclick = flipTarot;
   const redraw = document.getElementById("redraw"); if (redraw) redraw.onclick = () => drawTarot(true);
   const tt = document.getElementById("theme-toggle"); if (tt) tt.onclick = toggleTheme;
-  const ct = document.getElementById("col-toggle"); if (ct) ct.onclick = () => { ST.collectionCollapsed = !ST.collectionCollapsed; render(); };
-  document.querySelectorAll("[data-fav]").forEach((b) => b.onclick = () => toggleFavorite(b.getAttribute("data-fav")));
-  document.querySelectorAll("[data-colbrand]").forEach((b) => b.onclick = () => { syncFilterInputs(); ST.collectionBrand = b.getAttribute("data-colbrand") || null; render(); });
+  const cq = document.getElementById("col-q");
+  if (cq) {
+    cq.oninput = () => { ST.colQuery = cq.value; drawCol(); };
+    cq.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing) cq.blur(); };   // 收起鍵盤看結果
+    document.getElementById("col-clear").onclick = () => { cq.value = ""; ST.colQuery = ""; drawCol(); cq.focus(); };
+    document.getElementById("col-fav").onclick = () => { ST.colFav = !ST.colFav; drawCol(); };
+    const cb = document.getElementById("col-brand"); cb.onchange = () => { ST.colBrand = cb.value; drawCol(); };
+    // 清單會單獨重畫，所以用事件委派，只綁一次
+    document.getElementById("col-list").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.id === "col-reset") { resetCol(); render(); return; }
+      const d = b.dataset;
+      if (d.copen) { ST.colOpen[d.copen] = !ST.colOpen[d.copen]; drawCol(); refocus("copen", d.copen); }
+      else if (d.cfav) toggleFavorite(d.cfav);
+      else if (d.cedit) { const it = ST.collection.find((c) => c.id === d.cedit); if (it) openEditForm(it); }
+      else if (d.cdel) removeItem(d.cdel);
+    };
+  }
   document.querySelectorAll("[data-facet]").forEach((b) => b.onclick = () => toggleFilter(b.getAttribute("data-facet"), b.getAttribute("data-fkey")));
   const rf = document.getElementById("run-filter"); if (rf) rf.onclick = runFilter;
   const rr = document.getElementById("reroll"); if (rr) rr.onclick = rerollPicks;
@@ -2096,8 +2154,6 @@ function bind() {
   const wo = document.getElementById("weather-off"); if (wo) wo.onclick = () => { syncFilterInputs(); ST.weather = null; if (ST.filterResult) runFilter(); else render(); };
   const st = document.getElementById("search-text"); if (st) st.onkeydown = (e) => { if (e.key === "Enter") runFilter(); };
   const rsf = document.getElementById("reset-filter"); if (rsf) rsf.onclick = resetFilters;
-  document.querySelectorAll("[data-edit]").forEach((b) => b.onclick = () => { const it = ST.collection.find((c)=>c.id===b.getAttribute("data-edit")); if (it) openEditForm(it); });
-  document.querySelectorAll("[data-del]").forEach((b) => b.onclick = () => removeItem(b.getAttribute("data-del")));
   const close = document.getElementById("close-modal"); if (close) close.onclick = () => { ST.showForm = false; render(); };
   const ov = document.getElementById("overlay"); if (ov) ov.onclick = (e) => { if (e.target === ov) { syncFormFromInputs(); ST.showForm = false; render(); } };
   const save = document.getElementById("save-form"); if (save) save.onclick = saveForm;
