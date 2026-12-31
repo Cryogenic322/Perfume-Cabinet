@@ -925,7 +925,7 @@ function baziScore(p) {
   let score = 0, fireHits = 0;
   for (const [arr, lw] of layers) arr.forEach((note) => {
     for (const el of ["fire", "metal", "water", "wood", "earth"]) {   // 每個香調只算一個五行，火與忌神優先比對
-      if (BAZI_ELEMENT_NOTES[el].some((k) => String(note).indexOf(k) >= 0)) {
+      if (BAZI_ELEMENT_NOTES[el].some((k) => String(note).replace("海地", "").indexOf(k) >= 0)) {   // 海地是產地，不是海水
         score += BAZI_WEIGHT[el] * lw; if (el === "fire") fireHits += lw; break;
       }
     }
