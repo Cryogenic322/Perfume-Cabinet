@@ -311,6 +311,7 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   }
   .filter-btns { display: flex; gap: 10px; margin-top: 18px; align-items: stretch; }
+  .filter-btns .save-btn { margin-top: 0; }
   .reset-btn { border: 1px solid var(--border); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; padding: 0 18px; border-radius: 11px; cursor: pointer; }
   .reset-btn:hover { border-color: var(--border-hover); }
 
@@ -2001,7 +2002,7 @@ function render() {
     '<div class="filter-btns"><button class="save-btn" id="run-filter" style="flex:1">推薦給我</button><button class="reset-btn" id="reset-filter">清除</button></div>' +
     resultHTML;
   const filterPanel =
-    '<div class="narrow panel"><div class="w-title">今天該擦哪一瓶？</div><div class="w-sub">挑選季節、香調、心情、場合，按「推薦給我」，從符合的款裡隨機抽三款，越適合的越容易抽到，不滿意可以重抽。用搜尋欄找名稱、品牌或氣味時，會列出所有符合的款，多個關鍵字用頓號或空格分隔。季節依每款的四季適配度判斷。</div>' + filterBody + '</div>';
+    '<div class="narrow panel"><div class="w-title" style="margin-bottom:14px">今天該擦哪一瓶？</div>' + filterBody + '</div>';
 
   // ── 塔羅分頁 ──
   let tarotPanel = "";
