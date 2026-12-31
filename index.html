@@ -141,9 +141,15 @@
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .card { position: relative; background: var(--glass-2); border: 1px solid var(--border-2); border-top-color: rgba(224,192,120,0.22); border-radius: 16px; padding: 12px; box-shadow: 0 10px 36px var(--sh-b); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); transition: transform .18s, box-shadow .18s, border-color .18s; }
   .card:hover { transform: translateY(-2px); border-color: rgba(224,192,120,0.35); box-shadow: 0 16px 46px var(--sh-c); }
-  .card-actions { position: absolute; top: 9px; right: 9px; display: flex; gap: 5px; z-index: 2; }
-  .icon-btn { border: 1px solid var(--border); background: var(--iconbtn-bg); border-radius: 8px; padding: 6px; cursor: pointer; color: var(--muted); box-shadow: 0 1px 3px var(--sh-a); display: inline-flex; }
+  .card-actions { position: absolute; top: 14px; right: 14px; display: flex; gap: 12px; z-index: 2; }
+  .icon-btn { border: 1px solid var(--border); background: var(--iconbtn-bg); border-radius: 8px; padding: 0; width: 32px; height: 32px; align-items: center; justify-content: center; position: relative; cursor: pointer; color: var(--muted); box-shadow: 0 1px 3px var(--sh-a); display: inline-flex; }
   .icon-btn.danger { color: var(--danger); }
+  /* 看起來小、按得到的範圍有 44px */
+  .icon-btn::after { content: ""; position: absolute; inset: -7px; }
+  .wish-acts .lucky-btn, .weather-x { position: relative; }
+  .wish-acts .lucky-btn::after { content: ""; position: absolute; inset: -6px 0; }
+  .weather-x::after { content: ""; position: absolute; inset: -10px; }
+  .close::after { content: ""; position: absolute; inset: -9px; }
   .card-img { width: 100%; height: 72px; border-radius: 10px; overflow: hidden; background: var(--border-faint); border: 1px solid var(--border); margin-bottom: 9px; display: flex; align-items: center; justify-content: center; }
   .c-brand { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted-2); }
   .c-name { font-family: 'Cormorant Garamond', 'Noto Serif TC', Georgia, serif; font-size: 17px; font-weight: 700; line-height: 1.1; margin-top: 2px; color: var(--text-strong); }
@@ -174,7 +180,8 @@
   .save-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 28px rgba(201,168,92,0.28), inset 0 1px 0 rgba(255,244,214,0.55); }
 
   @media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 540px) { .grid { gap: 10px; } .card { padding: 10px; } .c-name { font-size: 15px; } .card-img { height: 60px; } }
+  @media (max-width: 540px) { .grid { gap: 10px; } .card { padding: 10px; } .c-name { font-size: 15px; } .card-img { height: 60px; } .card-img svg { display: none; }
+    .card-actions { top: 10px; left: 10px; right: 10px; height: 60px; padding: 0 8px; gap: 0; align-items: center; justify-content: space-between; } .icon-btn { width: 36px; height: 36px; } .icon-btn::after { inset: -5px; } .icon-btn svg { width: 16px; height: 16px; } }
 
   /* 手機效能優化：即時毛玻璃在手機 GPU 上太重，改用純半透明底（視覺近似，大幅省效能） */
   @media (hover: none), (max-width: 900px) {
@@ -297,6 +304,10 @@
   .reset-btn:hover { border-color: var(--border-hover); }
 
 
+  .toast { position: fixed; left: 16px; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 70; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 18px; min-height: 56px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(201,168,92,0.45); background: #2B251E; color: #F5EFE3; font-size: 14px; line-height: 1.5; box-shadow: 0 10px 30px rgba(20,15,10,0.35); opacity: 0; transform: translateY(12px); visibility: hidden; transition: opacity .22s ease-out, transform .22s ease-out, visibility .22s; }
+  .toast.on { opacity: 1; transform: none; visibility: visible; }
+  .toast-msg { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .toast-undo { flex: none; min-width: 64px; min-height: 44px; padding: 0 14px; border: none; border-radius: 10px; background: transparent; color: #E8C878; font: inherit; font-weight: 700; cursor: pointer; }
   .theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 60; width: 40px; height: 40px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.22); background: rgba(28,24,22,0.2); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; line-height: 1; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 16px rgba(20,15,10,0.25); transition: transform .15s, background .3s; }
   .theme-toggle:hover { background: rgba(28,24,22,0.38); }
   .theme-toggle:hover { transform: translateY(-1px); }
@@ -359,6 +370,7 @@
 </svg>
 </div>
 <div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
@@ -654,7 +666,7 @@ const ST = {
   collectionCollapsed: true,
   collectionBrand: null,
   deletedKeys: [],
-  wishes: [], wishGone: [], wishNote: "", wishOpen: {},   // 心願單
+  wishes: [], wishGone: [], wishOpen: {},   // 心願單
   formTarget: "collection",                 // 表單存到 "collection" | "wish"
   theme: "light",
   tab: "filter",          // "filter" | "tarot" | "wish"
@@ -1555,6 +1567,28 @@ function rerollPicks() {
   syncFilterInputs(); render();
 }
 
+// ── 快顯訊息與復原 ────────────────────────────────────
+// 放在 #app 外面，重畫畫面時不會消失；只保留最近一次動作的復原
+const TOAST_MS = 7000;
+let toastTimer = null;
+function hideToast() {
+  clearTimeout(toastTimer); toastTimer = null;
+  const el = document.getElementById("toast"); if (el) el.classList.remove("on");
+}
+function showToast(msg, undo) {
+  const el = document.getElementById("toast"); if (!el) return;
+  clearTimeout(toastTimer);
+  el.innerHTML = '<span class="toast-msg">' + esc(msg) + '</span>' + (undo ? '<button class="toast-undo" id="toast-undo">復原</button>' : '');
+  el.classList.add("on");
+  toastTimer = setTimeout(hideToast, undo ? TOAST_MS : 2500);
+  const b = document.getElementById("toast-undo");
+  if (b) b.onclick = async () => {
+    b.onclick = null; clearTimeout(toastTimer);
+    try { await undo(); } catch (e) { showToast("復原失敗，請再試一次。", undo); return; }
+    syncFilterInputs(); render(); showToast("已復原。");
+  };
+}
+const insertAt = (list, i, x) => list.slice(0, i).concat([x], list.slice(i));
 async function toggleFavorite(id) {
   const item = ST.collection.find((c) => c.id === id);
   if (!item) return;
@@ -1654,20 +1688,39 @@ function syncWishes() {
   }
   return changed;
 }
-async function removeWish(id) {
-  ST.wishes = ST.wishes.filter((w) => w.id !== id);
+async function takeWish(id) {
+  const i = ST.wishes.findIndex((w) => w.id === id); if (i < 0) return null;
+  const w = ST.wishes[i];
+  ST.wishes = ST.wishes.filter((x) => x.id !== id);
   if (ST.wishGone.indexOf(id) < 0) ST.wishGone.push(id);
   try { await saveWishes(); } catch (e) {}
-  render();
+  return async () => {   // 放回原本的位置
+    const before = ST.wishes, goneBefore = ST.wishGone;
+    if (!before.some((x) => x.id === id)) ST.wishes = insertAt(before, i, w);
+    ST.wishGone = goneBefore.filter((x) => x !== id);
+    try { await saveWishes(); } catch (e) { ST.wishes = before; ST.wishGone = goneBefore; throw e; }
+  };
+}
+async function removeWish(id) {
+  const w = ST.wishes.find((x) => x.id === id); if (!w) return;
+  const undo = await takeWish(id);
+  render(); showToast("已移除「" + w.nameZh + "」", undo);
 }
 // 買到了：先存進收藏，成功後才從心願單移除
 async function buyWish(id) {
-  const w = ST.wishes.find((x) => x.id === id); if (!w) return;
+  const w = ST.wishes.find((x) => x.id === id); if (!w || buyWish.busy) return;
+  buyWish.busy = true;     // 連點兩下只存一份
   const entry = { id: "p_" + Date.now(), savedAt: Date.now(), name: w.name, nameZh: w.nameZh, brand: w.brand, year: w.year, notes: w.notes, description: (w.description || "") + (w.contains ? "內含：" + w.contains.join("、") + "。" : "") };
-  try { await store.put(entry); } catch (e) { return; }
+  try { await store.put(entry); } catch (e) { buyWish.busy = false; showToast("儲存失敗，請再試一次。"); return; }
   ST.collection = [entry].concat(ST.collection);
-  ST.wishNote = "「" + w.nameZh + "」已移到我的收藏。";
-  await removeWish(id);
+  const back = await takeWish(id);
+  buyWish.busy = false;
+  render();
+  showToast("「" + w.nameZh + "」已移到我的收藏", async () => {
+    if (back) await back();   // 先放回心願單，再從收藏拿掉，中途失敗也不會兩邊都沒有
+    await store.del(entry.id);
+    ST.collection = ST.collection.filter((x) => x.id !== entry.id);
+  });
 }
 
 function openWishForm(item) {
@@ -1716,7 +1769,7 @@ async function saveForm() {
     ST.wishes = ST.editingId ? before.map((w) => w.id === ST.editingId ? Object.assign({}, w, base) : w)
       : [Object.assign({ id: "w_" + Date.now(), savedAt: Date.now() }, base)].concat(before);
     try { await saveWishes(); } catch (e) { ST.wishes = before; ST.formError = "儲存失敗，請再試一次。"; render(); return; }
-    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishNote = ""; ST.wishOpen[wishBrand(base)] = true; render(); return;
+    ST.showForm = false; ST.form = emptyForm(); ST.editingId = null; ST.wishOpen[wishBrand(base)] = true; render(); return;
   }
   try {
     if (ST.editingId) {
@@ -1736,20 +1789,21 @@ async function saveForm() {
   } catch (e) { ST.formError = "儲存失敗，請再試一次。"; render(); }
 }
 async function removeItem(id) {
-  try {
-    await store.del(id);
-    const gone = ST.collection.find((x) => x.id === id);
-    ST.collection = ST.collection.filter((x) => x.id !== id);
-    if (gone) {
-      const k = String((gone.nameZh || gone.name || "")).trim();
-      if (k && ST.deletedKeys.indexOf(k) < 0) {
-        ST.deletedKeys.push(k);
-        try { await store.put({ id: "deleted_keys", savedAt: 0, _marker: true, value: ST.deletedKeys }); } catch (e) {}
-      }
-    }
-    ST.filterResult = null;
-    render();
-  } catch (e) {}
+  const i = ST.collection.findIndex((x) => x.id === id); if (i < 0) return;
+  const gone = ST.collection[i], k = String((gone.nameZh || gone.name || "")).trim();
+  const saveKeys = () => store.put({ id: "deleted_keys", savedAt: 0, _marker: true, value: ST.deletedKeys });
+  try { await store.del(id); } catch (e) { showToast("刪除失敗，請再試一次。"); return; }
+  if (!ST.collection.some((x) => x.id === id)) return;   // 連點兩下時，第二下不再處理
+  ST.collection = ST.collection.filter((x) => x.id !== id);
+  const newKey = !!k && ST.deletedKeys.indexOf(k) < 0;
+  if (newKey) { ST.deletedKeys.push(k); try { await saveKeys(); } catch (e) {} }
+  ST.filterResult = null;
+  syncFilterInputs(); render();
+  showToast("已刪除「" + (gone.nameZh || gone.name) + "」", async () => {
+    await store.put(gone);
+    if (!ST.collection.some((x) => x.id === id)) ST.collection = insertAt(ST.collection, i, gone);
+    if (newKey) { ST.deletedKeys = ST.deletedKeys.filter((x) => x !== k); await saveKeys(); }
+  });
 }
 
 // ── 畫面 ──────────────────────────────────────────────
@@ -1778,6 +1832,7 @@ function pyramidHTML(notes, compact) {
 }
 
 function render() {
+  if (ST.showForm) hideToast();
   let listHTML;
   if (ST.loading) listHTML = '<div class="empty">' + IC.spinner(20) + '</div>';
   else if (!ST.collection.length) listHTML = '<div class="empty">收藏室還是空的。點上方「新增香水」開始建立。</div>';
@@ -1975,7 +2030,6 @@ function render() {
     '<div class="wish-group"><button class="wish-toggle" data-wtoggle="' + esc(b) + '" aria-expanded="' + !!ST.wishOpen[b] + '"><span class="brand-head"><span class="brand-name">' + esc(b) + '</span><span class="brand-count">' + wishGroups[b].length + '</span><span class="brand-line"></span><span class="col-arrow">' + (ST.wishOpen[b] ? '收起 ▲' : '展開 ▼') + '</span></span>' +
     (ST.wishOpen[b] ? '' : '<span class="wish-names">' + wishGroups[b].map((w) => esc(w.nameZh)).join("、") + '</span>') + '</button>' + (ST.wishOpen[b] ? wishGroups[b].map(wishRow).join("") : '') + '</div>').join("");
   const wishPanel = '<div class="narrow panel"><div class="w-title">心願單' + (ST.wishes.length ? ' <span class="brand-count">' + ST.wishes.length + '</span>' : '') + '</div><div class="w-sub">想買的香水放這裡，不會混進收藏和推薦。按「買到了」就移到我的收藏。</div>' +
-    (ST.wishNote ? '<div class="hint">' + esc(ST.wishNote) + '</div>' : '') +
     '<button class="save-btn" id="wish-add" style="width:100%;margin-top:14px">加入心願</button>' +
     (wishRows ? '<div class="wish-bar"><button class="lucky-btn" id="wish-all">' + (wishAllOpen ? '全部收起' : '全部展開') + '</button></div>' + wishRows : '<div class="hint">心願單是空的。</div>') + '</div>';
 
@@ -2003,7 +2057,7 @@ function render() {
 function bind() {
   const add = document.getElementById("add-btn"); if (add) add.onclick = openAddForm;
   document.querySelectorAll("[data-tab]").forEach((b) => b.onclick = () => {
-    ST.tab = b.getAttribute("data-tab"); ST.wishNote = "";
+    ST.tab = b.getAttribute("data-tab");
     if (ST.tab === "tarot" && ST.luckyMode === "astro") ensureAstro();
     else if (ST.tab === "tarot" && !ST.tarot && !ST.tarotLoading) { drawTarot(false); return; }
     render();
@@ -2027,7 +2081,7 @@ function bind() {
   };
   document.querySelectorAll("[data-wbuy]").forEach((b) => b.onclick = () => buyWish(b.getAttribute("data-wbuy")));
   document.querySelectorAll("[data-wedit]").forEach((b) => b.onclick = () => { const w = ST.wishes.find((x) => x.id === b.getAttribute("data-wedit")); if (w) openWishForm(w); });
-  document.querySelectorAll("[data-wdel]").forEach((b) => b.onclick = () => { ST.wishNote = ""; removeWish(b.getAttribute("data-wdel")); });
+  document.querySelectorAll("[data-wdel]").forEach((b) => b.onclick = () => { removeWish(b.getAttribute("data-wdel")); });
   const draw = document.getElementById("draw-card"); if (draw) draw.onclick = () => drawTarot(false);
   const flip = document.getElementById("flip-card"); if (flip) flip.onclick = flipTarot;
   const redraw = document.getElementById("redraw"); if (redraw) redraw.onclick = () => drawTarot(true);
