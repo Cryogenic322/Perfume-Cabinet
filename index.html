@@ -891,6 +891,27 @@ function concOf(p) {
   return CONC_PROFILE[key] || "";
 }
 
+// 規格：使用者 2026-12-31 自己整理的。織品噴霧、身體噴霧已經寫在濃度，不另外填。
+const SIZE_OPTIONS = ["針管", "小香", "正裝"];
+const SIZE_GROUPS = {
+  "針管": ["狐狸","獵犬","羚羊","犀牛","租賃心臟","過度換氣","未付思緒","雪盲症","妄聽症","失語症","玫瑰金漾 綻放喜悅","晶豔","藍色男性淡香精","傾城之魅運動","曠野之心淬鍊香精","Miss Dior 香氛","玫瑰之水","荒蕪果實","奇蹟天光","Roberto Cavalli 女性淡香精","松林遠岸"],
+  "小香": ["島嶼青蕨","柑橘綠茶","英雄神話男性香精","Chloé 同名女性淡香精","時尚鉑金","檀道","摯愛男性香精","自信無界","公鹿","公牛","慵懶早晨","壁爐火光","重構本我","鈴蘭"],
+  "正裝": ["甦醒森林","黎深·霽雪來信","Club de Nuit Sillage","Pure","Savon","黑胡桃木","北國雪松精粹","No.39 Robe White","一生之鹽","英國梨與小蒼蘭","紳藍時尚","冥府之路彼岸花","狂戀苦艾","淘氣大野狼","黑澤","黑澤運動版","001 男性淡香精","Mystery for Him","Green Sandalwood","茶之外","北釋洋流"],
+};
+const SIZE_PROFILE = {};
+Object.keys(SIZE_GROUPS).forEach((k) => SIZE_GROUPS[k].forEach((n) => { SIZE_PROFILE[n] = k; }));
+// 她在 App 裡改過的優先；改過名字的款用原本的香水庫名稱查
+function sizeOf(p) {
+  if (typeof p.size === "string") return p.size;
+  const key = (x) => String(x || "").replace(/（[^）]*）/g, "").trim();
+  return SIZE_PROFILE[key(p.nameZh)] || SIZE_PROFILE[key(p.libZh)] || "";
+}
+// 名字下面那行：濃度，針管和小香才加註（正裝是常態，只在展開後顯示）
+function specOf(p) {
+  const z = sizeOf(p);
+  return [concOf(p), z === "正裝" ? "" : z].filter(Boolean).join(" · ");
+}
+
 // ── 補火（五行）：火對應「焦」味，也就是燃燒、烘烤、煙燻，以及溫熱的辛香與樹脂 ─────
 // 3 最典型、2 適合。沒列的新款依中後調的火系香調自動判斷。
 const FIRE_PROFILE = {
@@ -1797,7 +1818,7 @@ function openEditForm(item) {
   ST.form = {
     name: item.name||"", nameZh: item.nameZh||"", brand: item.brand||"", year: item.year||"",
     top: ((item.notes&&item.notes.top)||[]).join("、"), middle: ((item.notes&&item.notes.middle)||[]).join("、"), base: ((item.notes&&item.notes.base)||[]).join("、"),
-    description: item.description||"",
+    description: item.description||"", size: sizeOf(item),
   };
   ST.editingId = item.id; ST.formError = null; ST.showForm = true; render();
 }
@@ -1812,7 +1833,7 @@ function fillFromLibrary(idx) {
   ST.formError = null; render();
 }
 function syncFormFromInputs() {
-  ["name","nameZh","brand","year","top","middle","base","description"].forEach((k) => {
+  ["name","nameZh","brand","year","size","top","middle","base","description"].forEach((k) => {
     const el = document.getElementById("f-" + k);
     if (el) ST.form[k] = el.value;
   });
@@ -1842,12 +1863,17 @@ async function saveForm() {
     if (ST.editingId) {
       const existing = ST.collection.find((c) => c.id === ST.editingId) || {};
       const updated = Object.assign({}, existing, base);
+      if ((f.size || "") !== sizeOf(existing)) updated.size = f.size || "";
+      // 只改規格不算編輯內容，香調之後照樣跟著香水庫更新
+      const n0 = existing.notes || {}, same = (a, b) => String(a || "").trim() === String(b || "").trim();
+      const touched = ["name", "nameZh", "brand", "year", "description"].some((k) => !same(existing[k], base[k])) ||
+        ["top", "middle", "base"].some((k) => (n0[k] || []).join("、") !== notes[k].join("、"));
       // 香水庫灌入的款被她編輯過：記下原本對應的香水庫名稱，之後開啟時不再用香水庫資料蓋掉她的修改
-      if (/^(seed|lib_)/.test(String(existing.id)) && !existing.edited) { updated.edited = true; updated.libZh = existing.nameZh || ""; updated.libName = existing.name || ""; }
+      if (/^(seed|lib_)/.test(String(existing.id)) && !existing.edited && touched) { updated.edited = true; updated.libZh = existing.nameZh || ""; updated.libName = existing.name || ""; }
       await store.put(updated);
       ST.collection = ST.collection.map((x) => x.id === ST.editingId ? updated : x);
     } else {
-      const entry = Object.assign({ id: "p_" + Date.now(), savedAt: Date.now() }, base);
+      const entry = Object.assign({ id: "p_" + Date.now(), savedAt: Date.now() }, base, f.size ? { size: f.size } : {});
       await store.put(entry);
       ST.collection = [entry].concat(ST.collection);
       added = entry;   // 清掉篩選，讓她看到剛加的這款
@@ -1909,7 +1935,7 @@ const LISTS = {
   col: {
     title: "我的收藏", items: () => ST.collection, row: colRowHTML, hasFav: true, add: () => openAddForm(),
     empty: "收藏室還是空的。按上方「新增」開始建立。",
-    hay: (p) => [concOf(p)],
+    hay: (p) => [concOf(p), sizeOf(p)],
   },
   wish: {
     title: "心願單", items: () => ST.wishes, row: wishRowHTML, hasFav: false, add: () => openWishForm(null),
@@ -1930,10 +1956,10 @@ function filterList(k) {
 }
 function colRowHTML(p) {
   const id = esc(p.id), open = !!ST.ls.col.open[p.id], fav = !!p.favorite;
-  const sub = [concOf(p), p.name && p.name !== p.nameZh ? p.name : ""].filter(Boolean).map(esc).join(" · ");
+  const sub = [specOf(p), p.name && p.name !== p.nameZh ? p.name : ""].filter(Boolean).map(esc).join(" · ");
   return '<div class="col-row" data-crow="' + id + '"><div class="col-line"><button class="col-open" data-copen="' + id + '" aria-expanded="' + open + '"><span><span class="c-name">' + esc(p.nameZh || p.name) + '</span>' + (sub ? '<span class="col-orig">' + sub + '</span>' : '') + '</span>' + IC.chevron() + '</button>' +
     '<button class="col-heart" data-cfav="' + id + '" aria-pressed="' + fav + '" aria-label="' + (fav ? '取消最愛：' : '加入最愛：') + esc(p.nameZh || p.name) + '">' + IC.heart(18, "currentColor") + '</button></div>' +
-    (open ? '<div class="col-detail">' + (p.year ? '<p class="col-meta">' + esc(p.year) + ' 年</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
+    (open ? '<div class="col-detail">' + (p.year || sizeOf(p) ? '<p class="col-meta">' + [p.year ? esc(p.year) + ' 年' : '', esc(sizeOf(p))].filter(Boolean).join(' · ') + '</p>' : '') + (p.description ? '<p class="c-desc">' + esc(p.description) + '</p>' : '') + pyramidHTML(p.notes, true) +
       '<div class="col-acts"><button class="lucky-btn" data-cedit="' + id + '">編輯</button><button class="lucky-btn danger" data-cdel="' + id + '">刪除</button></div></div>' : '') + '</div>';
 }
 function wishRowHTML(w) {
@@ -2000,6 +2026,7 @@ function render() {
       '<div class="modal-title">' + (ST.formTarget === "wish" ? (ST.editingId ? '編輯心願' : '加入心願單') : (ST.editingId ? '編輯香水' : '新增香水')) + '</div>' +
       '<div class="f-row"><div class="field"><div class="f-label">中文名稱</div><input class="input" id="f-nameZh" value="' + esc(f.nameZh) + '" placeholder="例如：檀香 33"></div><div class="field"><div class="f-label">原文名稱</div><input class="input" id="f-name" value="' + esc(f.name) + '" placeholder="Santal 33"></div></div>' +
       '<div class="f-row"><div class="field"><div class="f-label">品牌</div><input class="input" id="f-brand" value="' + esc(f.brand) + '" placeholder="Le Labo"></div><div class="field"><div class="f-label">年份</div><input class="input" id="f-year" value="' + esc(f.year) + '" placeholder="2011"></div></div>' +
+      (ST.formTarget === "wish" ? '' : '<div class="field"><label class="f-label" for="f-size" style="display:block">規格（選填）</label><div class="col-pick"><select class="input" id="f-size"><option value="">未填</option>' + SIZE_OPTIONS.map((z) => '<option' + (f.size === z ? ' selected' : '') + '>' + z + '</option>').join("") + '</select>' + IC.chevron() + '</div></div>') +
       '<div class="field"><div class="f-label">前調（用、或逗號分隔）</div><input class="input" id="f-top" value="' + esc(f.top) + '" placeholder="小豆蔻、紫羅蘭"></div>' +
       '<div class="field"><div class="f-label">中調</div><input class="input" id="f-middle" value="' + esc(f.middle) + '" placeholder="鳶尾、皮革"></div>' +
       '<div class="field"><div class="f-label">後調</div><input class="input" id="f-base" value="' + esc(f.base) + '" placeholder="檀香、雪松、麝香"></div>' +
@@ -2025,7 +2052,7 @@ function render() {
         const p = r.perfume;
         const why = r.reasons.length ? '<div class="rec-hits">符合：' + r.reasons.map((m) => '<span class="hit-pill">' + esc(m) + '</span>').join("") + '</div>' : "";
         const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-        return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' + why + pyramidHTML(p.notes, true) + '</div></div>';
+        return '<div class="rec-row"><div class="rl-rank">' + (i + 1) + '</div><div class="rl-body"><div class="rl-title">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + why + pyramidHTML(p.notes, true) + '</div></div>';
       }).join("");
       const more = !fr.isSearch && fr.list.length > PICK_N;
       resultHTML = '<div class="rec-list"><div class="rec-head"><span class="rec-tag">' + IC.sparkles() + (fr.hasScoring && !fr.isSearch ? ' 為你推薦' : ' 搜尋結果') + '</span></div>' + rows +
@@ -2083,7 +2110,7 @@ function render() {
       let pf = '<div class="hint">收藏裡還沒有適合的香水。</div>';
       if (p) {
         const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-        pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
+        pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
       }
       const src = "";
       body = '<div class="tarot-result"><div class="tarot-card front' + (t.reversed ? ' reversed' : '') + '">' +
@@ -2118,7 +2145,7 @@ function render() {
         let pf = '<div class="hint">收藏裡還沒有適合的香水。</div>';
         if (p) {
           const orig = p.name && p.name !== p.nameZh ? '<span class="rl-orig">' + esc(p.name) + '</span>' : "";
-          pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (concOf(p) ? ' · ' + esc(concOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
+          pf = '<div class="tarot-perfume"><div class="rec-tag">' + IC.sparkles() + ' 今日幸運香水</div><div class="rec-name">' + esc(p.nameZh) + ' ' + orig + '</div><div class="rl-brand">' + esc(p.brand || "—") + (specOf(p) ? ' · ' + esc(specOf(p)) : '') + '</div>' + pyramidHTML(p.notes, true) + '</div>';
         }
         body = '<div class="tarot-result"><div class="tarot-card front">' +
           '<div class="astro-glyph">' + mz.glyph + '</div>' +
